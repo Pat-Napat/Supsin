@@ -54,6 +54,8 @@
   .card-status.is-paid{color:var(--fertilizer-button);}
   .card-plate{color:var(--muted); font-size:16px; margin-top:2px;}
   .card-amount{font-size:26px; font-weight:800; color:var(--gold); text-align:right; margin-top:10px;}
+  .no-price-badge{display:inline-block; background:#E8590C; color:#fff; font-weight:800; font-size:20px; border-radius:12px; padding:6px 14px;}
+  .no-price-note{font-size:13px; color:#E8590C; font-weight:600; text-align:right; margin-top:4px;}
   .card-tonnage{font-size:16px; font-weight:600; color:var(--muted); text-align:right; margin-top:10px;}
   .empty{text-align:center; color:var(--muted); margin-top:60px; font-size:16px;}
 
@@ -67,7 +69,39 @@
   .notification-card .name{font-size:18px; font-weight:700;}
   .notification-card .due{color:var(--red); font-size:15px; margin-top:4px;}
   .notification-empty{padding:16px;}
-  .menu-grid{display:flex; gap:14px;}
+  .notification-card .notif-amount{font-size:16px; font-weight:700; color:var(--brown); margin-top:4px;}
+  .btn-line{width:100%; margin:4px 0 14px; padding:12px 16px; border:none; border-radius:14px; background:#06C755; color:#fff; font-family:inherit; font-size:15px; font-weight:700; cursor:pointer;}
+  .btn-line:disabled{opacity:.6; cursor:wait;}
+  .menu-grid{display:flex; gap:14px; flex-wrap:wrap;}
+  .menu-grid .menu-tile{flex:1 1 calc(50% - 7px);}
+  .menu-grid .menu-tile.wide{flex-basis:100%; display:flex; align-items:center; gap:14px;}
+  .menu-grid .menu-tile.wide .ic{margin-bottom:0;}
+
+  /* ===== สต็อกร้านเรา ===== */
+  .stock-quick{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 4px;}
+  .stock-chip{border:1px solid var(--card-line); background:var(--surface-white); color:var(--brown); border-radius:18px; padding:7px 12px; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer;}
+  .stock-chip.active{background:var(--brown); color:#fff; border-color:var(--brown);}
+  .stock-total{background:var(--brown); color:#fff; border-radius:16px; padding:16px 18px; margin:14px 0 10px; display:flex; justify-content:space-between; align-items:flex-end;}
+  .stock-total .big{font-size:28px; font-weight:800; line-height:1.1;}
+  .stock-total .sm{font-size:14px; opacity:.85;}
+  .stock-sum-table{width:100%; border-collapse:collapse; background:var(--card); border-radius:14px; overflow:hidden; margin-bottom:16px; font-size:15px;}
+  .stock-sum-table th,.stock-sum-table td{padding:10px 12px; text-align:left;}
+  .stock-sum-table th{background:var(--card-line); color:var(--brown-deep); font-weight:700; font-size:14px;}
+  .stock-sum-table td.num,.stock-sum-table th.num{text-align:right; white-space:nowrap;}
+  .stock-sum-table tr + tr td{border-top:1px solid var(--card-line);}
+  .stock-card{cursor:default;}
+  .stock-card .st-date{font-weight:800; font-size:17px; color:var(--brown-deep);}
+  .stock-card .st-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+  .stock-card .st-head-text{display:block; min-width:0;}
+  .stock-card .st-src{font-size:12px; font-weight:700; border-radius:10px; padding:4px 9px; background:var(--cream); color:var(--brown); white-space:nowrap; flex-shrink:0;}
+  .stock-card .st-items{margin:10px 0 6px; padding:0; list-style:none;}
+  .stock-card .st-items li{display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px dashed var(--card-line);}
+  .stock-card .st-items li:last-child{border-bottom:none;}
+  .stock-card .st-items b{white-space:nowrap;}
+  .stock-actions{display:flex; gap:8px; margin-top:10px;}
+  .stock-actions button{flex:1; padding:10px; border-radius:20px; font-family:inherit; font-weight:700; font-size:14px; cursor:pointer; border:1px solid var(--brown); background:transparent; color:var(--brown);}
+  .stock-actions button.danger{border-color:var(--red); color:var(--red);}
+  .stock-item-row{background:var(--surface-white); border:1px solid var(--card-line); border-radius:14px; padding:12px; margin-bottom:10px;}
   .menu-tile{flex:1; background:var(--orange); border-radius:16px; padding:18px; cursor:pointer; border:none; text-align:left; font-family:inherit;}
   .menu-tile .ic{width:46px; height:46px; border-radius:50%; background:var(--cream); display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:34px;}
   .menu-tile .lbl{font-size:18px; font-weight:700; color:var(--brown-deep);}
@@ -179,7 +213,28 @@
     .print-hide{display:none !important;}
     .calc-line{display:block;}
     .btn-edit,.btn-print,.btn-save-image,.btn-delete,.btn-primary,.summary-action-divider{display:none !important;}
+    /* ใบวางบิล: ตอนพิมพ์ แสดงเฉพาะแบบฟอร์มใบวางบิล */
+    #screen-summary .summary-card > *:not(#printBill){display:none !important;}
+    #printBill{display:block !important;}
   }
+
+  /* ===== ใบวางบิล (ใช้ตอนพิมพ์) ===== */
+  #printBill{display:none; color:#000; font-size:14px;}
+  #printBill .pb-head{display:flex; align-items:center; gap:16px; margin:4mm 0 2mm 6mm;}
+  #printBill .pb-head img{width:80px; height:80px; object-fit:contain;}
+  #printBill .pb-company{font-size:13px; line-height:1.6;}
+  #printBill .pb-company b{font-size:14px;}
+  #printBill .pb-title{text-align:center; font-size:20px; font-weight:700; margin:2mm 0 7mm;}
+  #printBill .pb-meta{display:flex; justify-content:space-between; align-items:baseline; font-size:17px; font-weight:600; margin:0 4mm 3mm;}
+  #printBill .pb-meta .pb-shop span{margin-left:14px;}
+  #printBill table{width:100%; border-collapse:collapse; font-size:15px;}
+  #printBill th,#printBill td{border:1px solid #333; padding:6px 8px;}
+  #printBill th{background:#B8BDD6; font-weight:700; text-align:center; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  #printBill td.c{text-align:center;}
+  #printBill td.money{white-space:nowrap;}
+  #printBill td.money .m{display:flex; justify-content:space-between; gap:10px;}
+  #printBill tr.pb-total td{background:#B8BDD6; font-weight:700; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  #printBill tr.pb-total td.lab{text-align:center;}
 
   /* Auth */
   .auth-content{flex:1; display:flex; flex-direction:column; justify-content:center; padding:28px 28px calc(28px + env(safe-area-inset-bottom, 0px)); overflow-y:auto;}
@@ -270,9 +325,11 @@
       <div class="menu-grid">
         <button class="menu-tile" onclick="startNewOrder()"><div class="ic">＋</div><div class="lbl">ลงทะเบียน</div></button>
         <button class="menu-tile" onclick="goTo('home')"><div class="ic">🕓</div><div class="lbl">ดูประวัติ</div></button>
+        <button class="menu-tile wide" onclick="openStock()"><div class="ic">📦</div><div class="lbl">สต็อกร้านเรา</div></button>
       </div>
       <section class="notification-section">
         <h2 class="notification-title">การแจ้งเตือน</h2>
+        <button type="button" class="btn-line" id="lineNotifyBtn" onclick="sendLineReminderNow()">📲 ส่งแจ้งเตือนเข้า LINE ตอนนี้</button>
         <div id="notificationList"><div class="empty">ไม่มีรายการถึงกำหนดชำระเร็วๆนี้...</div></div>
       </section>
     </div>
@@ -343,6 +400,77 @@
     </div>
   </div>
 
+  <!-- STOCK: สินค้าเข้าร้านเรา (บิลร้านทรัพย์สินการเกษตร ไม่นับเป็นบิลลูกค้า) -->
+  <div class="screen" id="screen-stock">
+    <div class="topbar">
+      <div class="topbar-row">
+        <button class="back-btn" onclick="goTo('menu')" aria-label="กลับหน้าหลัก"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <h1>สต็อกร้านเรา</h1>
+      </div>
+    </div>
+    <div class="content">
+      <div class="list-head">
+        <h2>สินค้าเข้าร้านเรา</h2>
+        <button class="btn-add" onclick="startNewStock()">＋ เพิ่ม</button>
+      </div>
+      <div class="form-card">
+        <div class="row-2">
+          <div><label>ตั้งแต่วันที่</label><input type="date" class="field" id="stockFrom" onchange="setStockRange('custom')"></div>
+          <div><label>ถึงวันที่</label><input type="date" class="field" id="stockTo" onchange="setStockRange('custom')"></div>
+        </div>
+        <div class="stock-quick" id="stockQuick">
+          <button type="button" class="stock-chip" data-range="month" onclick="setStockRange('month')">เดือนนี้</button>
+          <button type="button" class="stock-chip" data-range="lastmonth" onclick="setStockRange('lastmonth')">เดือนที่แล้ว</button>
+          <button type="button" class="stock-chip" data-range="7d" onclick="setStockRange('7d')">7 วันล่าสุด</button>
+          <button type="button" class="stock-chip" data-range="all" onclick="setStockRange('all')">ทั้งหมด</button>
+        </div>
+        <div class="row-2">
+          <div><label>สูตร</label><select class="field" id="stockFormula" onchange="renderStock()"><option value="">ทุกสูตร</option></select></div>
+          <div><label>ยี่ห้อ</label><select class="field" id="stockBrand" onchange="renderStock()"><option value="">ทุกยี่ห้อ</option></select></div>
+        </div>
+      </div>
+      <div class="form-msg" id="stockMsg"></div>
+      <div id="stockSummary"></div>
+      <div id="stockList"><div class="empty">กำลังโหลด...</div></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="goTo('menu')"><span class="pill">🏠</span>หน้าหลัก</button>
+      <button class="nav-item" onclick="goTo('home')"><span class="pill">🕓</span>ประวัติ</button>
+      <button class="nav-item" onclick="openSettings()"><span class="pill">⚙️</span>ตั้งค่า</button>
+    </div>
+  </div>
+
+  <!-- STOCK FORM: เพิ่ม/แก้ไข รายการสินค้าเข้าร้านเรา -->
+  <div class="screen" id="screen-stock-form">
+    <div class="topbar">
+      <div class="topbar-row">
+        <button class="back-btn" onclick="openStock()" aria-label="กลับหน้าสต็อก"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <h1 id="stockFormTitle">เพิ่มสินค้าเข้าร้าน</h1>
+      </div>
+    </div>
+    <div class="content" style="padding-bottom:24px;">
+      <div class="form-msg" id="stockFormMsg" style="margin-top:16px;"></div>
+      <div class="form-card" style="margin-top:16px;">
+        <label>วันที่สินค้าเข้า / วันที่บิล</label>
+        <input type="date" class="field" id="stockDate">
+        <label>บริษัท/ผู้ขาย (ไม่บังคับ)</label>
+        <input class="field" id="stockSupplier" list="stockSupplierOptions" placeholder="เช่น เจียไต๋, ศักดิ์สยาม">
+        <datalist id="stockSupplierOptions"></datalist>
+        <div class="row-2">
+          <div><label>เลขคำสั่งซื้อ</label><input class="field" id="stockOrderNo" placeholder="ไม่บังคับ"></div>
+          <div><label>ทะเบียนรถ</label><input class="field" id="stockPlate" placeholder="ไม่บังคับ"></div>
+        </div>
+        <label>หมายเหตุ (ไม่บังคับ)</label>
+        <input class="field" id="stockNote" placeholder="">
+      </div>
+      <div class="section-title">รายการปุ๋ย</div>
+      <datalist id="stockBrandOptions"></datalist>
+      <div id="stockItems"></div>
+      <button class="btn-addfert" onclick="addStockItem()">＋ เพิ่มสูตรปุ๋ย</button>
+      <button class="btn-primary" id="stockSaveBtn" onclick="saveStock()" style="margin-top:16px; margin-bottom:24px;">บันทึก</button>
+    </div>
+  </div>
+
   <!-- SUMMARY -->
   <div class="screen" id="screen-summary">
     <div class="topbar olive">
@@ -355,6 +483,7 @@
     </div>
     <div class="content" style="padding:0;">
       <div class="summary-card">
+        <div id="printBill"></div>
         <div class="print-header">
           <img id="printLogo" alt="โลโก้ร้านค้า">
           <div>
@@ -413,6 +542,8 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 // ต้องตรงกับชื่อตารางจริงใน Supabase — แก้ตรงนี้ถ้าตารางของคุณชื่ออื่น
 const TABLE_NAME = 'fertilizer-app';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// ชื่อ Edge Function ที่ส่งแจ้งเตือนเข้า LINE (token ของ LINE เก็บไว้ฝั่ง Supabase เท่านั้น ห้ามใส่ในไฟล์นี้)
+const LINE_FUNCTION_NAME = 'line-due-reminder';
 
 let records = [];
 let pid = 0;
@@ -859,6 +990,7 @@ function buildCombinedOrder(orders, currentUserName = null){
     total,
     products,
     grouped_products: groupedProducts,
+    source_orders: orders.map(o => ({ bill_date: o.bill_date, plate: o.plate, products: o.products })),
     created_by_name: currentUserName || 'user'
   };
 }
@@ -889,6 +1021,12 @@ async function showCombinedSummary(){
   goTo('summary');
 }
 
+// บิลที่ยังไม่ใส่ราคา (ลงจาก LINE แบบกด "ข้าม"): ยอด 0 หรือมีสินค้าราคา 0
+function orderHasNoPrice(r){
+  const products = Array.isArray(r?.products) ? r.products : [];
+  return Number(r?.total || 0) <= 0 || products.some(p => !(Number(p?.price) > 0));
+}
+
 function renderList(filter){
   const wrap = document.getElementById('listWrap');
   const f = (filter||'').trim().toLowerCase();
@@ -915,7 +1053,9 @@ function renderList(filter){
         <div class="card-status${isPaid ? ' is-paid' : ''}">${escapeHtml(statusLabel)}</div>
       </div>
       <div class="card-tonnage">จำนวนรวม ${totalTons.toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2})} ตัน</div>
-      <div class="card-amount">${Number(r.total || 0).toLocaleString(undefined,{minimumFractionDigits:2})} บาท</div>
+      ${orderHasNoPrice(r)
+        ? `<div class="card-amount"><span class="no-price-badge">⏳ รอใส่ราคา</span></div><div class="no-price-note">กดบิล &gt; แก้ไข เพื่อใส่ราคา</div>`
+        : `<div class="card-amount">${Number(r.total || 0).toLocaleString(undefined,{minimumFractionDigits:2})} บาท</div>`}
       <div class="card-added-by">ผู้เพิ่มรายการ: ${escapeHtml(addedBy)}</div>
       <div class="card-plate">วันที่ออกบิล: ${escapeHtml(fmtDate(r.bill_date))}</div>
     </div>`;
@@ -943,15 +1083,48 @@ function renderNotifications(){
   wrap.innerHTML = upcoming.length ? upcoming.map(record=>{
     const index = records.indexOf(record);
     const due = String(record.due_date).slice(0, 10);
-    const dueLabel = statusFor(record.due_date).label;
+    const dueLabel = daysLeftLabel(record.due_date);
     const addedBy = creatorNameFor(record);
+    const amount = Number(record.total || 0).toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2});
     return `<div class="notification-card" onclick="showOrderDetail(${index})">
       <div class="name">${escapeHtml(record.shop_name ?? 'ไม่ระบุชื่อร้าน')}</div>
+      <div class="notif-amount">${orderHasNoPrice(record) ? '<span class="no-price-badge" style="font-size:15px;padding:3px 10px;">⏳ รอใส่ราคา</span>' : `ยอดชำระ ${escapeHtml(amount)} บาท`}</div>
       <div class="due">${escapeHtml(dueLabel)}</div>
       <div class="card-added-by">ผู้เพิ่มรายการ: ${escapeHtml(addedBy)}</div>
     </div>`;
   }).join('') : '<div class="empty notification-empty" style="margin-top:0;">ไม่มีรายการที่ใกล้กำหนดชำระภายใน 3 วัน หรือถึงกำหนดชำระแล้ว</div>';
 }
+function daysLeftLabel(dueDateStr){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const due = new Date(`${String(dueDateStr).slice(0, 10)}T00:00:00`);
+  if(Number.isNaN(due.getTime())) return '—';
+  const diff = Math.round((due - today) / 86400000);
+  if(diff < 0) return `เลยกำหนดชำระมาแล้ว ${Math.abs(diff)} วัน (${fmtDate(dueDateStr)})`;
+  if(diff === 0) return `ครบกำหนดชำระวันนี้ (${fmtDate(dueDateStr)})`;
+  return `ครบกำหนดภายใน ${diff} วัน (${fmtDate(dueDateStr)})`;
+}
+
+async function sendLineReminderNow(){
+  if(!confirm('ส่งสรุปรายการที่ใกล้ครบกำหนดเข้า LINE ตอนนี้เลยไหม?')) return;
+  const btn = document.getElementById('lineNotifyBtn');
+  const label = '📲 ส่งแจ้งเตือนเข้า LINE ตอนนี้';
+  if(btn){ btn.disabled = true; btn.textContent = 'กำลังส่ง...'; }
+  try{
+    const { data, error } = await sb.functions.invoke(LINE_FUNCTION_NAME, { body:{ mode:'send' } });
+    if(error){
+      let detail = error.message;
+      try{ const body = await error.context?.json(); if(body?.error) detail = body.error; }catch(_){}
+      throw new Error(detail);
+    }
+    alert(data?.sent ? `ส่งเข้า LINE แล้ว ${data.count} รายการ` : (data?.message || 'ไม่มีรายการที่ต้องแจ้งเตือน'));
+  }catch(err){
+    console.error(err);
+    alert('ส่งแจ้งเตือน LINE ไม่สำเร็จ: ' + translateError(err.message));
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = label; }
+  }
+}
+
 document.getElementById('searchInput').addEventListener('input', e=>renderList(e.target.value));
 
 function addProduct(){
@@ -966,8 +1139,8 @@ function addProduct(){
     <label>สูตรปุ๋ย</label>
     <input class="field p-formula" list="formulaOptions" placeholder="พิมพ์หรือเลือกสูตรปุ๋ย">
     <div class="row-2">
-      <div><label>จำนวน (ตัน)</label><input type="number" class="field p-qty" min="0" step="1" oninput="if(this.value < 0) this.value = 0"></div>
-      <div><label>ราคา (บาท/ตัน)</label><input type="number" class="field p-price" min="0" step="1000" oninput="if(this.value < 0) this.value = 0"></div>
+      <div><label>จำนวน (ตัน)</label><input type="number" class="field p-qty" min="0" step="any" inputmode="decimal" placeholder="เช่น 0.5" oninput="if(this.value < 0) this.value = 0"></div>
+      <div><label>ราคา (บาท/ตัน)</label><input type="number" class="field p-price" min="0" step="any" inputmode="decimal" oninput="if(this.value < 0) this.value = 0"></div>
     </div>
     <label>หมายเหตุ (ไม่บังคับ)</label>
     <input class="field p-note" placeholder="">
@@ -1089,7 +1262,10 @@ function renderSummary(order){
   }).join('');
 
   document.getElementById('summaryRows').innerHTML = renderedRows || '<tr><td colspan="3" style="text-align:center;color:var(--muted);">ยังไม่มีสินค้า</td></tr>';
-  document.getElementById('totalAmt').textContent = Number(order.total || 0).toLocaleString(undefined,{minimumFractionDigits:2});
+  const totalEl = document.getElementById('totalAmt');
+  if(orderHasNoPrice(order)) totalEl.innerHTML = '<span class="no-price-badge">⏳ รอใส่ราคา</span>';
+  else totalEl.textContent = Number(order.total || 0).toLocaleString(undefined,{minimumFractionDigits:2});
+  renderPrintBill(order);
 }
 
 function printSummary(){
@@ -1097,6 +1273,7 @@ function printSummary(){
     alert('เบราว์เซอร์นี้ไม่รองรับการพิมพ์ กรุณาเปิดหน้านี้ด้วย Chrome หรือ Safari');
     return;
   }
+  if(lastOrder) renderPrintBill(lastOrder);   // วันที่มุมขวา = วันที่กดพิมพ์
   window.print();
 }
 
@@ -1486,7 +1663,7 @@ function editCurrentOrder(){
     const card = document.querySelector('#productList .product-card:last-child');
     card.querySelector('.p-formula').value = product.formula || '';
     card.querySelector('.p-qty').value = product.qty ?? '';
-    card.querySelector('.p-price').value = product.price ?? '';
+    card.querySelector('.p-price').value = Number(product.price) > 0 ? product.price : '';  // ยังไม่มีราคา -> ช่องว่างให้กรอก
     card.querySelector('.p-note').value = product.note || '';
   });
   if(!products.length) addProduct();
@@ -1610,6 +1787,360 @@ if(!window.supabase){
   addProduct();
   restoreSignupCooldown();
   document.getElementById('signupEmail')?.addEventListener('input', restoreSignupCooldown);
+}
+
+// =====================================================================
+//  สต็อกร้านเรา: ดู / กรอง / เพิ่ม / แก้ไข / ลบ รายการสินค้าเข้าร้าน
+//  ข้อมูลอยู่ในตาราง line_stock_in (บอท LINE บันทึกให้เมื่อเป็นบิลร้านเรา)
+// =====================================================================
+const STOCK_TABLE = 'line_stock_in';
+let stockRows = [];
+let stockRange = 'month';
+let editingStockId = null;
+
+function isoDate(d){
+  const z = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;
+}
+function tonsFmt(n){
+  return Number(n || 0).toLocaleString(undefined,{minimumFractionDigits:0, maximumFractionDigits:2});
+}
+function stockDateOf(row){
+  return row.bill_date || String(row.created_at || '').slice(0,10);
+}
+function stockItemsOf(row){
+  return (Array.isArray(row.items) ? row.items : []).map(it=>({
+    formula: String(it?.formula || '').trim(),
+    brand: String(it?.brand || '').trim(),
+    qty: Number(it?.qty) || 0,
+  }));
+}
+
+async function openStock(){
+  goTo('stock');
+  if(!document.getElementById('stockFrom').value && stockRange === 'month') setStockRange('month', false);
+  await loadStock();
+}
+
+async function loadStock(){
+  const list = document.getElementById('stockList');
+  list.innerHTML = '<div class="empty">กำลังโหลด...</div>';
+  showMsg('stockMsg', '', '');
+  const { data, error } = await sb.from(STOCK_TABLE).select('*')
+    .order('bill_date', { ascending:false, nullsFirst:false })
+    .order('created_at', { ascending:false })
+    .limit(2000);
+  if(error){
+    stockRows = [];
+    list.innerHTML = '';
+    showMsg('stockMsg', 'โหลดข้อมูลสต็อกไม่ได้: ' + translateError(error.message) + ' (รัน setup_stock_page.sql ใน Supabase หรือยัง?)', 'error');
+    return;
+  }
+  stockRows = data || [];
+  renderStockFilterOptions();
+  renderStock();
+}
+
+function setStockRange(range, rerender = true){
+  stockRange = range;
+  const from = document.getElementById('stockFrom');
+  const to = document.getElementById('stockTo');
+  const now = new Date();
+  if(range === 'month'){
+    from.value = isoDate(new Date(now.getFullYear(), now.getMonth(), 1));
+    to.value = isoDate(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+  }else if(range === 'lastmonth'){
+    from.value = isoDate(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+    to.value = isoDate(new Date(now.getFullYear(), now.getMonth(), 0));
+  }else if(range === '7d'){
+    from.value = isoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6));
+    to.value = isoDate(now);
+  }else if(range === 'all'){
+    from.value = '';
+    to.value = '';
+  }
+  document.querySelectorAll('#stockQuick .stock-chip').forEach(b=>b.classList.toggle('active', b.dataset.range === range));
+  if(rerender) renderStock();
+}
+
+function renderStockFilterOptions(){
+  const formulas = new Set(), brands = new Set(), suppliers = new Set(['เจียไต๋','หัววัว','เรือใบ','ศักดิ์สยาม','กระต่าย','นกปากห่าง']);
+  stockRows.forEach(r=>{
+    stockItemsOf(r).forEach(it=>{ if(it.formula) formulas.add(it.formula); if(it.brand) brands.add(it.brand); });
+    if(r.supplier) suppliers.add(String(r.supplier).trim());
+  });
+  const fill = (id, set, allLabel)=>{
+    const el = document.getElementById(id);
+    const keep = el.value;
+    el.innerHTML = `<option value="">${allLabel}</option>` + [...set].sort((a,b)=>a.localeCompare(b,'th',{numeric:true}))
+      .map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+    if([...set].includes(keep)) el.value = keep;
+  };
+  fill('stockFormula', formulas, 'ทุกสูตร');
+  fill('stockBrand', brands, 'ทุกยี่ห้อ');
+  document.getElementById('stockBrandOptions').innerHTML = [...new Set([...brands, 'หัววัว','กระต่าย','เรือใบ','เรือใบไวกิ้ง','เรือใบไข่มุก','ศักดิ์สยาม','นกปากห่าง','เจียไต๋'])]
+    .map(v=>`<option value="${escapeHtml(v)}"></option>`).join('');
+  document.getElementById('stockSupplierOptions').innerHTML = [...suppliers].map(v=>`<option value="${escapeHtml(v)}"></option>`).join('');
+}
+
+function renderStock(){
+  const from = document.getElementById('stockFrom').value;
+  const to = document.getElementById('stockTo').value;
+  const fFormula = document.getElementById('stockFormula').value;
+  const fBrand = document.getElementById('stockBrand').value;
+  const itemOk = it => (!fFormula || it.formula === fFormula) && (!fBrand || it.brand === fBrand);
+
+  const shown = stockRows.filter(r=>{
+    const d = stockDateOf(r);
+    if(from && d < from) return false;
+    if(to && d > to) return false;
+    return stockItemsOf(r).some(itemOk);
+  });
+
+  // สรุปยอดรวมแยกตามสูตร + ยี่ห้อ (นับเฉพาะรายการที่ตรงตัวกรอง)
+  const sums = new Map();
+  let total = 0;
+  shown.forEach(r=>stockItemsOf(r).filter(itemOk).forEach(it=>{
+    const key = `${it.formula || '-'}|${it.brand}`;
+    sums.set(key, (sums.get(key) || 0) + it.qty);
+    total += it.qty;
+  }));
+  const rangeText = from || to ? `${from ? fmtDate(from) : 'เริ่มต้น'} – ${to ? fmtDate(to) : 'ล่าสุด'}` : 'ทั้งหมด';
+  const sumRows = [...sums.entries()].sort((a,b)=>b[1]-a[1]).map(([k,q])=>{
+    const [formula, brand] = k.split('|');
+    return `<tr><td>${escapeHtml(formula)}</td><td>${escapeHtml(brand || '—')}</td><td class="num"><b>${tonsFmt(q)}</b> ตัน</td></tr>`;
+  }).join('');
+  document.getElementById('stockSummary').innerHTML = shown.length ? `
+    <div class="stock-total">
+      <div><div class="sm">รวมสินค้าเข้า · ${escapeHtml(rangeText)}</div><div class="big">${tonsFmt(total)} ตัน</div></div>
+      <div class="sm">${shown.length} ครั้ง</div>
+    </div>
+    <table class="stock-sum-table">
+      <tr><th>สูตร</th><th>ยี่ห้อ</th><th class="num">รวม</th></tr>
+      ${sumRows}
+    </table>` : '';
+
+  document.getElementById('stockList').innerHTML = shown.length ? shown.map(r=>{
+    const items = stockItemsOf(r);
+    const ref = [r.supplier, r.order_no ? '#' + r.order_no : ''].filter(Boolean).join(' ');
+    const fromLine = !!r.draft_id;
+    return `
+    <div class="card stock-card">
+      <div class="st-head">
+        <div class="st-head-text">
+          <div class="st-date">${escapeHtml(fmtDate(stockDateOf(r)))}</div>
+          <div class="card-plate">${escapeHtml(ref || 'ไม่ระบุผู้ขาย')}${r.plate ? ' · ' + escapeHtml(r.plate) : ''}</div>
+        </div>
+        <span class="st-src">${fromLine ? 'ผ่าน LINE' : 'ลงในเว็บ'}</span>
+      </div>
+      <ul class="st-items">
+        ${items.map(it=>`<li><span>${escapeHtml(it.formula || '—')}${it.brand ? ' ' + escapeHtml(it.brand) : ''}</span><b>${tonsFmt(it.qty)} ตัน</b></li>`).join('')}
+      </ul>
+      ${r.note ? `<div class="card-plate">หมายเหตุ: ${escapeHtml(r.note)}</div>` : ''}
+      <div class="card-added-by">ผู้เพิ่มรายการ: ${escapeHtml(r.sender_name || '—')}</div>
+      <div class="stock-actions">
+        <button type="button" onclick="editStock('${escapeHtml(String(r.id))}')">✏️ แก้ไข</button>
+        <button type="button" class="danger" onclick="deleteStock('${escapeHtml(String(r.id))}')">🗑 ลบ</button>
+      </div>
+    </div>`;
+  }).join('') : '<div class="empty">ไม่มีสินค้าเข้าในช่วงนี้</div>';
+}
+
+let stockItemSeq = 0;
+function addStockItem(item = {}){
+  const id = ++stockItemSeq;
+  const div = document.createElement('div');
+  div.className = 'stock-item-row';
+  div.id = 'stock-item-' + id;
+  div.innerHTML = `
+    <div class="product-head"><span>${document.querySelectorAll('.stock-item-row').length + 1}</span>
+      <button class="del-btn" type="button" onclick="removeStockItem(${id})">✕</button></div>
+    <div class="row-2">
+      <div><label>สูตรปุ๋ย</label><input class="field s-formula" list="formulaOptions" placeholder="เช่น 46-0-0"></div>
+      <div><label>ยี่ห้อ</label><input class="field s-brand" list="stockBrandOptions" placeholder="เช่น กระต่าย"></div>
+    </div>
+    <label>จำนวน (ตัน)</label>
+    <input type="number" class="field s-qty" min="0" step="any" inputmode="decimal" placeholder="เช่น 0.5" oninput="if(this.value < 0) this.value = 0">
+  `;
+  div.querySelector('.s-formula').value = item.formula || '';
+  div.querySelector('.s-brand').value = item.brand || '';
+  div.querySelector('.s-qty').value = item.qty ?? '';
+  document.getElementById('stockItems').appendChild(div);
+}
+function removeStockItem(id){
+  document.getElementById('stock-item-' + id)?.remove();
+  document.querySelectorAll('.stock-item-row').forEach((c,i)=>{ c.querySelector('.product-head span').textContent = i + 1; });
+}
+
+function fillStockForm(row){
+  editingStockId = row ? row.id : null;
+  document.getElementById('stockFormTitle').textContent = row ? 'แก้ไขสินค้าเข้าร้าน' : 'เพิ่มสินค้าเข้าร้าน';
+  document.getElementById('stockDate').value = row ? stockDateOf(row) : getTodayISO();
+  document.getElementById('stockSupplier').value = row?.supplier || '';
+  document.getElementById('stockOrderNo').value = row?.order_no || '';
+  document.getElementById('stockPlate').value = row?.plate || '';
+  document.getElementById('stockNote').value = row?.note || '';
+  document.getElementById('stockItems').innerHTML = '';
+  stockItemSeq = 0;
+  const items = row ? stockItemsOf(row) : [];
+  (items.length ? items : [{}]).forEach(addStockItem);
+  showMsg('stockFormMsg', '', '');
+  if(typeof renderFormulaOptions === 'function') renderFormulaOptions();
+  goTo('stock-form');
+}
+function startNewStock(){ fillStockForm(null); }
+function editStock(id){
+  const row = stockRows.find(r=>String(r.id) === String(id));
+  if(row) fillStockForm(row);
+}
+
+async function saveStock(){
+  const btn = document.getElementById('stockSaveBtn');
+  const date = document.getElementById('stockDate').value;
+  const items = [...document.querySelectorAll('.stock-item-row')].map(c=>({
+    formula: c.querySelector('.s-formula').value.trim(),
+    brand: c.querySelector('.s-brand').value.trim(),
+    qty: parseFloat(c.querySelector('.s-qty').value),
+  }));
+  if(!date){ showMsg('stockFormMsg', 'กรุณาใส่วันที่', 'error'); return; }
+  const bad = items.findIndex(it=>!it.formula || !(it.qty > 0));
+  if(!items.length || bad >= 0){
+    showMsg('stockFormMsg', items.length ? `รายการที่ ${bad + 1}: ใส่สูตรและจำนวนตัน (มากกว่า 0)` : 'เพิ่มสูตรปุ๋ยอย่างน้อย 1 รายการ', 'error');
+    return;
+  }
+  const payload = {
+    bill_date: date,
+    supplier: document.getElementById('stockSupplier').value.trim() || null,
+    order_no: document.getElementById('stockOrderNo').value.trim() || null,
+    plate: document.getElementById('stockPlate').value.trim() || null,
+    note: document.getElementById('stockNote').value.trim() || null,
+    items,
+  };
+  btn.disabled = true;
+  try{
+    let error;
+    if(editingStockId){
+      ({ error } = await sb.from(STOCK_TABLE).update({ ...payload, updated_at: new Date().toISOString() }).eq('id', editingStockId));
+    }else{
+      const name = await getCurrentUserDisplayName();
+      ({ error } = await sb.from(STOCK_TABLE).insert({ ...payload, sender_name: `${name} (เว็บ)` }));
+    }
+    if(error) throw error;
+    await openStock();
+    showMsg('stockMsg', editingStockId ? 'แก้ไขเรียบร้อย' : 'เพิ่มรายการเรียบร้อย', 'success');
+    editingStockId = null;
+  }catch(err){
+    showMsg('stockFormMsg', 'บันทึกไม่สำเร็จ: ' + translateError(err.message || String(err)), 'error');
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+async function deleteStock(id){
+  const row = stockRows.find(r=>String(r.id) === String(id));
+  if(!row) return;
+  const desc = stockItemsOf(row).map(it=>`${it.formula} ${it.brand} ${tonsFmt(it.qty)} ตัน`.replace(/\s+/g,' ')).join(', ');
+  if(!confirm(`ลบรายการวันที่ ${fmtDate(stockDateOf(row))}\n${desc}\n\nแน่ใจหรือไม่?`)) return;
+  const { error } = await sb.from(STOCK_TABLE).delete().eq('id', id);
+  if(error){ showMsg('stockMsg', 'ลบไม่สำเร็จ: ' + translateError(error.message), 'error'); return; }
+  stockRows = stockRows.filter(r=>String(r.id) !== String(id));
+  renderStockFilterOptions();
+  renderStock();
+  showMsg('stockMsg', 'ลบรายการแล้ว', 'success');
+}
+
+// =====================================================================
+//  ใบวางบิล (รูปแบบตอนกดพิมพ์)
+//  วันที่ | ทะเบียนรถ | สูตร | จำนวน | ราคา | รวม  แล้วต่อด้วย รวมเป็นเงิน
+//  วันที่เดียวกันรวมช่องเดียว ทะเบียนเดียวกันในวันเดียวกันรวมช่องเดียว
+// =====================================================================
+function thShortDate(v){            // 2026-12-10 -> 10-12-69
+  const d = String(v || '').slice(0, 10).split('-');
+  if(d.length !== 3) return '—';
+  return `${d[2]}-${d[1]}-${String(Number(d[0]) + 543).slice(-2)}`;
+}
+function thFullToday(){             // วันนี้ -> 15/12/2569
+  const [y, m, d] = getTodayISO().split('-');
+  return `${d}/${m}/${Number(y) + 543}`;
+}
+function money2(n){ return Number(n || 0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function qtyText(n){ return Number(n || 0).toLocaleString('en-US', {maximumFractionDigits:3}); }
+
+function billRowsFor(order){
+  // บิลรวม: ใช้รายการเดิมของแต่ละบิล (มีวันที่/ทะเบียนของตัวเอง)
+  const sources = Array.isArray(order.source_orders) && order.source_orders.length ? order.source_orders : [order];
+  const groups = new Map();         // date -> plate -> items
+  sources.forEach(o=>{
+    const date = String(o.bill_date || '').slice(0, 10);
+    const plate = String(o.plate || '').trim() || '—';
+    if(!groups.has(date)) groups.set(date, new Map());
+    const byPlate = groups.get(date);
+    if(!byPlate.has(plate)) byPlate.set(plate, []);
+    const list = byPlate.get(plate);
+    (Array.isArray(o.products) ? o.products : []).forEach(p=>{
+      // สูตร + หมายเหตุ/ยี่ห้อ เช่น "46-0-0 R", "46-0-0 กระต่าย"
+      const formula = [String(p?.formula || '').trim(), String(p?.note || '').trim()].filter(Boolean).join(' ') || '—';
+      const price = Number(p?.price || 0);
+      const qty = Number(p?.qty || 0);
+      const same = list.find(x=>x.formula === formula && x.price === price);
+      if(same) same.qty += qty; else list.push({ formula, qty, price });
+    });
+  });
+  return [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0]))
+    .map(([date, byPlate])=>({ date, plates: [...byPlate.entries()].map(([plate, items])=>({ plate, items })) }));
+}
+
+function renderPrintBill(order){
+  const box = document.getElementById('printBill');
+  if(!box || !order) return;
+  const logo = document.querySelector('.auth-logo img');
+  const days = billRowsFor(order);
+  let total = 0;
+  const rows = [];
+  days.forEach(day=>{
+    const dayCount = day.plates.reduce((n, g)=>n + Math.max(1, g.items.length), 0);
+    day.plates.forEach((g, gi)=>{
+      const items = g.items.length ? g.items : [{ formula:'—', qty:0, price:0 }];
+      items.forEach((it, ii)=>{
+        const amount = it.qty * it.price;
+        total += amount;
+        rows.push(`<tr>
+          ${gi === 0 && ii === 0 ? `<td class="c" rowspan="${dayCount}">${escapeHtml(thShortDate(day.date))}</td>` : ''}
+          ${ii === 0 ? `<td class="c" rowspan="${items.length}">${escapeHtml(g.plate)}</td>` : ''}
+          <td class="c">${escapeHtml(it.formula)}</td>
+          <td class="c">${qtyText(it.qty)}</td>
+          <td class="money"><div class="m"><span>฿</span><span>${money2(it.price)}</span></div></td>
+          <td class="money"><div class="m"><span>฿</span><span>${money2(amount)}</span></div></td>
+        </tr>`);
+      });
+    });
+  });
+  if(!rows.length) total = Number(order.total || 0);
+  box.innerHTML = `
+    <div class="pb-head">
+      ${logo && logo.src ? `<img src="${logo.src}" alt="">` : ''}
+      <div class="pb-company">
+        <b>บริษัท ทรัพย์สินการเกษตร (2015) จำกัด</b><br>
+        227/1 ถนนวารีราชเดช ตำบลในเมือง อำเภอเมือง จังหวัดยโสธร<br>
+        โทรศัพท์ : 045-715-234 &nbsp;·&nbsp; เลขประจำตัวผู้เสียภาษี 035-5558000-152
+      </div>
+    </div>
+    <div class="pb-title">ใบวางบิล</div>
+    <div class="pb-meta">
+      <div class="pb-shop">ชื่อร้านค้า :<span>${escapeHtml(order.shop_name || '—')}</span></div>
+      <div>${thFullToday()}</div>
+    </div>
+    <table>
+      <thead><tr>
+        <th style="width:13%">วันที่</th><th style="width:19%">ทะเบียนรถ</th><th style="width:15%">สูตร</th>
+        <th style="width:10%">จำนวน</th><th style="width:19%">ราคา</th><th style="width:24%">รวม</th>
+      </tr></thead>
+      <tbody>
+        ${rows.join('') || '<tr><td colspan="6" class="c">ยังไม่มีสินค้า</td></tr>'}
+        <tr class="pb-total"><td class="lab" colspan="5">รวมเป็นเงิน</td>
+          <td class="money"><div class="m"><span>฿</span><span>${money2(total)}</span></div></td></tr>
+      </tbody>
+    </table>`;
 }
 </script>
 </body>
