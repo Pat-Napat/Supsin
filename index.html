@@ -1024,7 +1024,8 @@ async function showCombinedSummary(){
 // บิลที่ยังไม่ใส่ราคา (ลงจาก LINE แบบกด "ข้าม"): ยอด 0 หรือมีสินค้าราคา 0
 function orderHasNoPrice(r){
   const products = Array.isArray(r?.products) ? r.products : [];
-  return Number(r?.total || 0) <= 0 || products.some(p => !(Number(p?.price) > 0));
+  // ราคาต่ำกว่า 1,000 บาท/ตัน (เช่น ใส่ 1 ไว้ก่อน) = ยังไม่มีราคาจริง
+  return Number(r?.total || 0) <= 0 || products.some(p => !(Number(p?.price) >= 1000));
 }
 
 function renderList(filter){
@@ -1213,6 +1214,13 @@ function validateOrder(){
     }
     if(Number.isFinite(price) && price <= 0){
       missing.push(['.p-price', `ราคาต่อหน่วยรายการที่ ${index + 1} ต้องมากกว่า 0`]);
+    }
+    // กันใส่สลับช่อง: จำนวนตันเยอะผิดปกติ หรือราคาน้อยผิดปกติ
+    if(Number.isFinite(qty) && qty > 300){
+      missing.push(['.p-qty', `จำนวนรายการที่ ${index + 1} = ${qty.toLocaleString()} ตัน เยอะผิดปกติ (ใส่ราคาในช่องจำนวนหรือเปล่า?)`]);
+    }
+    if(Number.isFinite(price) && price > 0 && price < 1000){
+      missing.push(['.p-price', `ราคารายการที่ ${index + 1} = ${price} บาท/ตัน น้อยผิดปกติ (ใส่จำนวนตันในช่องราคาหรือเปล่า?)`]);
     }
   });
   if(missing.length){
@@ -1663,7 +1671,7 @@ function editCurrentOrder(){
     const card = document.querySelector('#productList .product-card:last-child');
     card.querySelector('.p-formula').value = product.formula || '';
     card.querySelector('.p-qty').value = product.qty ?? '';
-    card.querySelector('.p-price').value = Number(product.price) > 0 ? product.price : '';  // ยังไม่มีราคา -> ช่องว่างให้กรอก
+    card.querySelector('.p-price').value = Number(product.price) >= 1000 ? product.price : '';  // ยังไม่มีราคา -> ช่องว่างให้กรอก
     card.querySelector('.p-note').value = product.note || '';
   });
   if(!products.length) addProduct();

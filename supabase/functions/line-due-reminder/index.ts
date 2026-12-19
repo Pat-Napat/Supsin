@@ -157,7 +157,8 @@ type Bill = {
 // บิลที่ยังไม่มีราคา: มีสินค้ารายการไหนราคา 0 หรือยอดรวม 0
 function hasNoPrice(r: any): boolean {
   const products = Array.isArray(r.products) ? r.products : [];
-  return Number(r.total || 0) <= 0 || products.some((p: any) => !(Number(p?.price) > 0));
+  // ราคาต่ำกว่า 1,000 บาท/ตัน (เช่น ใส่ 1 ไว้ก่อน) = ยังไม่มีราคาจริง
+  return Number(r.total || 0) <= 0 || products.some((p: any) => !(Number(p?.price) >= 1000));
 }
 
 type Report = {
@@ -312,6 +313,10 @@ function billBubble(b: Bill, kind: CardKind) {
 
 // ป้ายใหญ่ "รอใส่ราคา" แทนยอดเงิน
 const NO_PRICE_COLOR = "#E8590C";
+// ขอบเขตที่สมเหตุสมผล: จำนวนตันต่อรายการ / ราคาต่อตัน
+const MAX_TONS = Number(env("MAX_TONS", "300")) || 300;
+const MIN_PRICE = 1000;
+const MAX_PRICE = 200000;
 function noPriceBanner(partialTotal: number) {
   return {
     type: "box", layout: "vertical", backgroundColor: NO_PRICE_COLOR, cornerRadius: "10px", paddingAll: "10px",
@@ -942,7 +947,7 @@ const EXTRACT_PROMPT = `คุณเป็นผู้ช่วยลงทะ�
   "is_own_shop": true/false,
   "owner_unsure": true ถ้าไม่แน่ใจจริง ๆ ว่าเป็นของร้านเราหรือร้านลูกค้า ไม่งั้น false,
   "plates": ["ทะเบียนรถ เช่น 12-3456 สุรินทร์"],
-  "items": [{"formula":"15-15-15","brand":"ยี่ห้อ/ตัวย่อตามที่เขียนจริง ห้ามแปลหรือเดา เช่น RUS, Blue, เรือใบ, oxp, oxpc หรือ \\"\\"","qty_tons":8.5}],
+  "items": [{"formula":"15-15-15","brand":"ยี่ห้อ/ตัวย่อตามที่เขียนจริง ห้ามแปลหรือเดา เช่น RUS, Blue, เรือใบ, oxp, oxpc หรือ \\"\\"","qty_tons":8.5,"price":null}],
   "bill_date": "YYYY-MM-DD เป็นปี ค.ศ. หรือ null"
 }]}
 
@@ -963,6 +968,8 @@ const EXTRACT_PROMPT = `คุณเป็นผู้ช่วยลงทะ�
 - "ใส่ 30.500 ตัน" คือน้ำหนักรวมของรถ ไม่ใช่รายการสินค้า ให้ดูจำนวนตันของแต่ละสูตรแทน
 - ปี พ.ศ. ให้ลบ 543 เป็น ค.ศ. (เช่น 18 กันยายน 2569 -> 2026-09-18)
 - จำนวนเป็นตัน (TON = ตัน) ห้ามเดาตัวเลข ถ้าอ่านไม่ออกให้ใส่ 0
+- ห้ามเอาราคามาใส่ qty_tons: ตัวเลขหลักพันขึ้นไป (เช่น 18800, 18,800, 21500) หรือที่มีคำว่า บาท / ราคา / @ / ละ คือ "ราคาต่อตัน" ให้ใส่ใน price ไม่มีราคาให้ price = null
+- จำนวนตันต่อรายการปกติไม่เกิน 100 ตัน
 - ข้อความอาจมาจากการพิมพ์ด้วยเสียง คำอาจติดกันหรือสะกดผิดตามเสียง เช่น "ซับไพบูลย์" = ทรัพย์ไพบูลย์ ให้เดาจากความหมาย
 - "ออกบิลวันนี้" / "บิลเมื่อวาน" คือวันที่บิล ไม่ใช่ส่วนของชื่อร้าน
 - ทะเบียนอาจพูดเป็นคำ: "ขีด" = -, "ทับ"/"พ่วง"/"หาง" = ทะเบียนคันที่ 2 (เปลี่ยนเลขท้าย), "ก.ไก่" = ก, ตัวเลขอาจอ่านทีละหลัก (เจ็ดศูนย์ = 70) อ่านเป็นจำนวน (เจ็ดสิบ = 70) หรืออ่านเป็นคู่ (สิบเอ็ด เจ็ดสิบเจ็ด = 1177)
@@ -1015,7 +1022,7 @@ type ExtractedOrder = {
   is_own_shop?: boolean;
   owner_unsure?: boolean;
   plates?: string[];
-  items?: { formula?: string; brand?: string; qty_tons?: number | string }[];
+  items?: { formula?: string; brand?: string; qty_tons?: number | string; price?: number | string | null }[];
   bill_date?: string | null;
 };
 
@@ -1286,7 +1293,7 @@ function segmentGluedFormulas(text: string): string {
     return best ? best.out : run;
   }).replace(
     // ตัวเลขสูตรที่คีย์บอร์ดพูดพิมพ์ติดกัน เช่น "4600กระต่าย" "151515 หัววัว" -> ใช้เฉพาะสูตรที่รู้จัก
-    /(?<![\d\-.\/,ก-ฮ])(\d{4,6})(?=\s*[ก-๙a-z])/gi,
+    /(?<![\d\-.\/,ก-ฮ])(?<!(?:ราคา|ละ|@|=|x|×|\*)\s*)(\d{4,6})(?=\s*[ก-๙a-z])(?!\s*(?:บาท|บ\.|\.-))/gi,
     (all, d: string) => {
       const hits: string[] = [];
       for (let i = 1; i <= 2; i++) for (let j = 1; j <= 2; j++) {
@@ -1373,7 +1380,9 @@ function heuristicParse(text: string): ExtractedOrder[] {
   let m: RegExpExecArray | null;
   ITEM_RE.lastIndex = 0;
   while ((m = ITEM_RE.exec(clean))) {
-    items.push({ formula: `${m[1]}-${m[2]}-${m[3]}`, brand: (m[4] || "").trim(), qty_tons: Number(m[5]) });
+    // เลขหลังสูตรที่ไม่ใช่ตัน (เช่น ราคา 18800) -> ไม่เอามาเป็นจำนวน
+    const q = Number(m[5]);
+    items.push({ formula: `${m[1]}-${m[2]}-${m[3]}`, brand: (m[4] || "").trim(), qty_tons: q > MAX_TONS ? 0 : q });
     lastEnd = ITEM_RE.lastIndex;
   }
   if (!items.length) {
@@ -1766,11 +1775,23 @@ async function buildDrafts(orders: ExtractedOrder[], lineId: string, senderName:
         if (b) lastBrand = b;
         return { ...it, brand: b || lastBrand };
       })
-      .map((it) => ({
-        formula: normFormulaSep(String(it.formula ?? "").replace(/^RB\s*/i, "").trim()).replace(/\s/g, ""),
-        brand: String(it.brand ?? "").trim(),
-        qty: Number(String(it.qty_tons ?? "0").replace(/,/g, "")) || 0,
-      }))
+      .map((it) => {
+        let qty = Number(String(it.qty_tons ?? "0").replace(/,/g, "")) || 0;
+        let price: number | null = Number(String(it.price ?? "").replace(/,/g, "")) || null;
+        // กันเลขเพี้ยน: จำนวนตันเกิน MAX_TONS = น่าจะเป็นราคา ไม่ใช่ตัน
+        if (qty > MAX_TONS) {
+          if (!price && qty >= MIN_PRICE && qty <= MAX_PRICE) price = qty;
+          console.warn(`[QTY] จำนวน ${qty} ตัน ผิดปกติ (เกิน ${MAX_TONS}) ไม่ใช้ บอทจะถามจำนวนใหม่`);
+          qty = 0;
+        }
+        if (price !== null && (price < MIN_PRICE || price > MAX_PRICE)) price = null;
+        return {
+          formula: normFormulaSep(String(it.formula ?? "").replace(/^RB\s*/i, "").trim()).replace(/\s/g, ""),
+          brand: String(it.brand ?? "").trim(),
+          qty,
+          ...(price ? { price } : {}),
+        };
+      })
       .filter((it) => it.formula || it.qty);
     if (!items.length) continue;
 
@@ -2453,8 +2474,16 @@ async function handleDraftAnswer(event: any, d: Draft, text: string): Promise<bo
         return true;
       }
     }
-    const items = d.items.map((it, i) => ({ ...it, price: prices[i] }));
+    // ราคาต่ำกว่า 1,000 (เช่น 1) = ยังไม่รู้ราคา -> นับเป็นข้าม ไม่ให้ยอดเพี้ยน
+    const tiny = prices.some((p) => p > 0 && p < MIN_PRICE);
+    const items = d.items.map((it, i) => ({ ...it, price: prices[i] >= MIN_PRICE ? prices[i] : 0 }));
     const { draft, question } = await askNext(await updateDraft(d.id, { items, step: "review" }));
+    if (tiny) {
+      const msgs: unknown[] = [textMsg(`⚠️ ราคาต่ำกว่า 1,000 บาท/ตัน ถือว่ายังไม่รู้ราคา (ตั้งเป็น "รอใส่ราคา")\nรู้ราคาแล้วค่อยกด 💰 ใส่ราคา หรือใส่ในเว็บ`), draftMessage(draft)];
+      if (question) msgs.push(question);
+      await replyOrPush(event, msgs);
+      return true;
+    }
     const msgs: unknown[] = [draftMessage(draft)];
     if (question) msgs.push(question);
     await replyOrPush(event, msgs);
@@ -2524,8 +2553,12 @@ async function handleDraftAnswer(event: any, d: Draft, text: string): Promise<bo
     if (i < 0 || looksLikeNewOrder || text.trim().length > 30 || !/\d/.test(text)) return false;
     const formula = text.match(/\d{1,2}\s*-\s*\d{1,2}\s*-\s*\d{1,2}/)?.[0]?.replace(/\s/g, "");
     const rest = formula ? text.replace(/\d{1,2}\s*-\s*\d{1,2}\s*-\s*\d{1,2}/, " ") : text;
-    const qty = Number((rest.match(/\d+(\.\d+)?/) ?? [""])[0]);
+    const qty = Number((rest.replace(/,/g, "").match(/\d+(\.\d+)?/) ?? [""])[0]);
     const it = d.items[i];
+    if (qty > MAX_TONS) {
+      await replyOrPush(event, [textMsg(`⚠️ ${qty.toLocaleString()} ตัน ดูเยอะผิดปกติ ถ้าเป็นราคา ให้กด "💰 ใส่ราคา" บนการ์ดแทน\nพิมพ์จำนวนตันอีกครั้ง เช่น 10 หรือ 0.5`)]);
+      return true;
+    }
     if (!it.formula && !formula) { await replyOrPush(event, [qtyQuestion(d)]); return true; }
     if (!(qty > 0)) {
       if (!formula) return false;
