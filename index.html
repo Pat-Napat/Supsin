@@ -6,7 +6,7 @@
 <title>ลงทะเบียนตั๋วปุ๋ย</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@200;300;400;500;600;700&display=swap');
   :root{
     --orange:#F5A85E; --orange-dark:#EE9A45; --cream:#FBF3EA; --card:#EFDFD1; --next-button:#454A21;
     --card-line:#E4CDB8; --brown:#4A2E1F; --brown-deep:#3A2417; --olive:#B9C787;
@@ -191,7 +191,10 @@
   .card-added-by{font-size:16px; color:var(--muted); margin-top:6px;}
 
   @media print{
-    @page{size:A4 portrait; margin:12mm 8mm 2mm;}
+    /* ขอบกระดาษ 0 = เบราว์เซอร์ไม่มีที่พิมพ์ลิงก์/วันที่/เลขหน้าที่มุมกระดาษ
+       ระยะขอบจริงใส่เป็น padding ของเนื้อหาแทน */
+    @page{size:A4 portrait; margin:0;}
+    #screen-summary .summary-card{padding:12mm 10mm 8mm !important;}
     html,body{height:auto; overflow:visible; background:#fff;}
     body{display:block; color:#000;}
     #app{max-width:none; height:auto; overflow:visible; background:#fff;}
@@ -218,22 +221,26 @@
     #printBill{display:block !important;}
   }
 
-  /* ===== ใบวางบิล (ใช้ตอนพิมพ์) ===== */
-  #printBill{display:none; color:#000; font-size:14px;}
-  #printBill .pb-head{display:flex; align-items:center; gap:16px; margin:4mm 0 2mm 6mm;}
-  #printBill .pb-head img{width:80px; height:80px; object-fit:contain;}
-  #printBill .pb-company{font-size:13px; line-height:1.6;}
-  #printBill .pb-company b{font-size:14px;}
-  #printBill .pb-title{text-align:center; font-size:20px; font-weight:700; margin:2mm 0 7mm;}
-  #printBill .pb-meta{display:flex; justify-content:space-between; align-items:baseline; font-size:17px; font-weight:600; margin:0 4mm 3mm;}
-  #printBill .pb-meta .pb-shop span{margin-left:14px;}
-  #printBill table{width:100%; border-collapse:collapse; font-size:15px;}
-  #printBill th,#printBill td{border:1px solid #333; padding:6px 8px;}
-  #printBill th{background:#B8BDD6; font-weight:700; text-align:center; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  /* ===== ใบวางบิล (ใช้ตอนพิมพ์) — อ้างอิงแบบฟอร์มใบวางบิลเดิมของร้าน ===== */
+  #printBill{display:none; color:#2b2b2b; font-size:16px; font-weight:300;}
+  #printBill, #printBill *{font-family:'Sarabun',sans-serif !important;}
+  #printBill .pb-head{display:flex; align-items:center; gap:14px; margin:0 0 4mm 4mm;}
+  #printBill .pb-head img{width:92px; height:92px; object-fit:contain;}
+  #printBill .pb-company{font-size:13px; line-height:1.75; color:#333; font-weight:500;}
+  #printBill .pb-company b{font-weight:500;}
+  #printBill .pb-title{text-align:center; font-size:19px; font-weight:400; margin:0 0 9mm; color:#2b2b2b;}
+  #printBill .pb-meta{display:flex; justify-content:space-between; align-items:baseline; font-size:20px; font-weight:400; margin:0 6mm 3mm 2mm; color:#2b2b2b;}
+  #printBill .pb-meta .pb-shop{font-weight:500;}
+  #printBill .pb-meta .pb-shop span{margin-left:22px;}
+  #printBill table{width:100%; border-collapse:collapse; font-size:16.5px;}
+  #printBill th,#printBill td{border:1px solid #444; padding:6px 10px;}
+  #printBill th{background:linear-gradient(#C3C7E0,#AEB3D1); color:#333; font-weight:500; text-align:center; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  #printBill td{color:#3a3a3a;}
   #printBill td.c{text-align:center;}
+  #printBill td.nw{white-space:nowrap;}
   #printBill td.money{white-space:nowrap;}
   #printBill td.money .m{display:flex; justify-content:space-between; gap:10px;}
-  #printBill tr.pb-total td{background:#B8BDD6; font-weight:700; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  #printBill tr.pb-total td{background:linear-gradient(#C3C7E0,#AEB3D1); color:#2b2b2b; font-weight:500; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
   #printBill tr.pb-total td.lab{text-align:center;}
 
   /* Auth */
@@ -2113,9 +2120,9 @@ function renderPrintBill(order){
         const amount = it.qty * it.price;
         total += amount;
         rows.push(`<tr>
-          ${gi === 0 && ii === 0 ? `<td class="c" rowspan="${dayCount}">${escapeHtml(thShortDate(day.date))}</td>` : ''}
-          ${ii === 0 ? `<td class="c" rowspan="${items.length}">${escapeHtml(g.plate)}</td>` : ''}
-          <td class="c">${escapeHtml(it.formula)}</td>
+          ${gi === 0 && ii === 0 ? `<td class="c nw" rowspan="${dayCount}">${escapeHtml(thShortDate(day.date))}</td>` : ''}
+          ${ii === 0 ? `<td class="c nw" rowspan="${items.length}">${escapeHtml(g.plate)}</td>` : ''}
+          <td class="c nw">${escapeHtml(it.formula)}</td>
           <td class="c">${qtyText(it.qty)}</td>
           <td class="money"><div class="m"><span>฿</span><span>${money2(it.price)}</span></div></td>
           <td class="money"><div class="m"><span>฿</span><span>${money2(amount)}</span></div></td>
@@ -2140,8 +2147,8 @@ function renderPrintBill(order){
     </div>
     <table>
       <thead><tr>
-        <th style="width:13%">วันที่</th><th style="width:19%">ทะเบียนรถ</th><th style="width:15%">สูตร</th>
-        <th style="width:10%">จำนวน</th><th style="width:19%">ราคา</th><th style="width:24%">รวม</th>
+        <th style="width:10%">วันที่</th><th style="width:16%">ทะเบียนรถ</th><th style="width:21%">สูตร</th>
+        <th style="width:8%">จำนวน</th><th style="width:19%">ราคา</th><th style="width:26%">รวม</th>
       </tr></thead>
       <tbody>
         ${rows.join('') || '<tr><td colspan="6" class="c">ยังไม่มีสินค้า</td></tr>'}
