@@ -679,8 +679,45 @@ function renderShopOptions(){
     .join('');
 }
 
+// ---------------------------------------------------------------------
+//  รายการปุ๋ยตรากระต่าย (RB) ทั้งหมด  (จาก eOrdering เจียไต๋)
+//  ตัวย่อ: R/RS/RUS = รัสเซีย · K/KOR = เกาหลี · J/JOR/G = จอร์แดน · CT = เจียไต๋
+// ---------------------------------------------------------------------
+const RABBIT_CATALOG = {
+  '46-0-0': ['Blue'], '16-20-0': ['KOR'], '15-15-15': ['RUS','CT'], '16-16-16': ['Yellow','Blue'],
+  '9-25-25': ['KOR'], '16-8-8': ['CT'], '16-16-8': ['CT'], '10-10-10': ['CT'],
+  '21-0-0': ['Blue','แถบส้ม','แถบฟ้า'], '0-0-60': ['G JOR'], '13-13-24': ['Blue']
+};
+const RABBIT_VARIANT_WORDS = [
+  ['RUS', /(^|[^a-z])(r|rs|rus|russia)(?![a-z])|รัสเซีย|รซ/i],
+  ['KOR', /(^|[^a-z])(k|kor|korea)(?![a-z])|เกาหลี/i],
+  ['G JOR', /(^|[^a-z])(g|j|jor|jordan)(?![a-z])|จอร์แดน|จอแดน/i],
+  ['CT', /(^|[^a-z])ct(?![a-z])|ซีที/i],
+  ['Yellow', /(^|[^a-z])(y|yellow)(?![a-z])|เหลือง/i],
+  ['แถบส้ม', /ส้ม|(^|[^a-z])orange(?![a-z])/i],
+  ['แถบฟ้า', /ฟ้า/i],
+  ['Blue', /(^|[^a-z])(b|blue)(?![a-z])|บลู|น้ำเงิน/i]
+];
+const RABBIT_ITEMS = Object.entries(RABBIT_CATALOG).flatMap(([f, vs]) => vs.map(v => `${f} กระต่าย ${v}`));
+const isRabbitText = t => /กระต่าย|ระต่าย|rabbit|(^|[^a-z])rb(?![a-z])/i.test(String(t || ''));
+// ตรวจปุ๋ยกระต่าย 1 รายการ -> null = ผ่าน | {kind:'variant', variants} | {kind:'unknown'}
+function checkRabbit(text){
+  if(!isRabbitText(text)) return null;
+  const t = String(text).replace(/[๐-๙]/g, d => '๐๑๒๓๔๕๖๗๘๙'.indexOf(d));
+  const m = t.match(/(\d{1,2})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})/);
+  if(!m) return null;
+  const formula = `${+m[1]}-${+m[2]}-${+m[3]}`;
+  const variants = RABBIT_CATALOG[formula];
+  if(!variants) return { kind:'unknown', formula };
+  if(variants.length === 1) return null;
+  const rest = t.replace(m[0], ' ').replace(/เจียไต๋|กระต่าย|ระต่าย|rabbit|(^|[^a-z])rb(?![a-z])/gi, ' ');
+  const hits = RABBIT_VARIANT_WORDS.filter(([, re]) => re.test(rest)).map(([v]) => v === 'แถบฟ้า' && !variants.includes(v) ? 'Blue' : v);
+  const ok = [...new Set(hits.filter(v => variants.includes(v)))];
+  return ok.length === 1 ? null : { kind:'variant', formula, variants };
+}
+
 function renderFormulaOptions(){
-  const options = new Set(['46-0-0 กระต่าย', '15-15-15 กระต่าย', '16-16-8 หัววัว']);
+  const options = new Set([...RABBIT_ITEMS, '16-16-8 หัววัว']);
   records.forEach(record=>{
     const products = Array.isArray(record.products) ? record.products : [];
     products.forEach(product=>{
@@ -1148,7 +1185,7 @@ function addProduct(){
     <input class="field p-formula" list="formulaOptions" placeholder="พิมพ์หรือเลือกสูตรปุ๋ย">
     <div class="row-2">
       <div><label>จำนวน (ตัน)</label><input type="number" class="field p-qty" min="0" step="any" inputmode="decimal" placeholder="เช่น 0.5" oninput="if(this.value < 0) this.value = 0"></div>
-      <div><label>ราคา (บาท/ตัน)</label><input type="number" class="field p-price" min="0" step="any" inputmode="decimal" oninput="if(this.value < 0) this.value = 0"></div>
+      <div><label>ราคา (บาท/ตัน)</label><input type="number" class="field p-price" min="0" step="any" inputmode="decimal" placeholder="ไม่รู้ เว้นว่าง" oninput="if(this.value < 0) this.value = 0"></div>
     </div>
     <label>หมายเหตุ (ไม่บังคับ)</label>
     <input class="field p-note" placeholder="">
@@ -1208,8 +1245,8 @@ function validateOrder(){
   products.forEach((card, index)=>{
     [
       ['.p-formula', `สูตรปุ๋ยรายการที่ ${index + 1}`],
-      ['.p-qty', `จำนวนรายการที่ ${index + 1}`],
-      ['.p-price', `ราคาต่อหน่วยรายการที่ ${index + 1}`]
+      ['.p-qty', `จำนวนรายการที่ ${index + 1}`]
+      // ราคาไม่บังคับ: เว้นว่างได้ = รอใส่ราคา
     ].forEach(([selector, label])=>{
       if(!card.querySelector(selector).value.trim()) missing.push([selector, label]);
     });
@@ -1219,19 +1256,30 @@ function validateOrder(){
     if(Number.isFinite(qty) && qty <= 0){
       missing.push(['.p-qty', `จำนวนรายการที่ ${index + 1} ต้องมากกว่า 0`]);
     }
-    if(Number.isFinite(price) && price <= 0){
-      missing.push(['.p-price', `ราคาต่อหน่วยรายการที่ ${index + 1} ต้องมากกว่า 0`]);
+    if(card.querySelector('.p-price').value.trim() && Number.isFinite(price) && price <= 0){
+      missing.push(['.p-price', `ราคาต่อหน่วยรายการที่ ${index + 1} ต้องมากกว่า 0 (ยังไม่รู้ราคา ให้เว้นว่างไว้)`]);
     }
     // กันใส่สลับช่อง: จำนวนตันเยอะผิดปกติ หรือราคาน้อยผิดปกติ
     if(Number.isFinite(qty) && qty > 300){
       missing.push(['.p-qty', `จำนวนรายการที่ ${index + 1} = ${qty.toLocaleString()} ตัน เยอะผิดปกติ (ใส่ราคาในช่องจำนวนหรือเปล่า?)`]);
     }
     if(Number.isFinite(price) && price > 0 && price < 1000){
-      missing.push(['.p-price', `ราคารายการที่ ${index + 1} = ${price} บาท/ตัน น้อยผิดปกติ (ใส่จำนวนตันในช่องราคาหรือเปล่า?)`]);
+      missing.push(['.p-price', `ราคารายการที่ ${index + 1} = ${price} บาท/ตัน น้อยผิดปกติ (ยังไม่รู้ราคา ให้เว้นว่างไว้ ไม่ต้องใส่ 1)`]);
     }
+  });
+  // ปุ๋ยกระต่าย: สูตรที่มีหลายแบบต้องระบุแบบ · สูตรที่ไม่มีในรายการ ถามยืนยันก่อน
+  const rabbitUnknown = [];
+  products.forEach((card, index)=>{
+    const text = `${card.querySelector('.p-formula').value} ${card.querySelector('.p-note').value}`;
+    const r = checkRabbit(text);
+    if(r?.kind === 'variant') missing.push(['.p-formula', `รายการที่ ${index + 1} กระต่าย ${r.formula} ต้องระบุแบบ (${r.variants.join(' / ')}) เลือกจากรายการในช่องสูตรปุ๋ยได้`]);
+    if(r?.kind === 'unknown') rabbitUnknown.push(`รายการที่ ${index + 1}: กระต่าย ${r.formula}`);
   });
   if(missing.length){
     showMsg('orderMsg', `กรุณากรอกข้อมูลให้ครบทุกช่อง: ${missing.map(([, label])=>label).join(', ')}`, 'error');
+    return false;
+  }
+  if(rabbitUnknown.length && !confirm(`⚠️ สูตรนี้ไม่มีในรายการปุ๋ยกระต่าย\n${rabbitUnknown.join('\n')}\n\nสูตรที่มี: ${Object.keys(RABBIT_CATALOG).join(', ')}\n\nกด OK = บันทึกตามที่เขียน · กด Cancel = กลับไปแก้`)){
     return false;
   }
   document.getElementById('orderMsg').className = 'form-msg';
@@ -1736,7 +1784,7 @@ async function showSummary(){
   const products = [...document.querySelectorAll('.product-card')].map(c=>{
     const formula = c.querySelector('.p-formula').value;
     const qty = parseFloat(c.querySelector('.p-qty').value);
-    const price = parseFloat(c.querySelector('.p-price').value);
+    const price = parseFloat(c.querySelector('.p-price').value) || 0;   // ว่าง = 0 = รอใส่ราคา
     const pnote = c.querySelector('.p-note').value;
     total += qty*price;
     return {formula, qty, price, note:pnote};
@@ -2117,15 +2165,17 @@ function renderPrintBill(order){
     day.plates.forEach((g, gi)=>{
       const items = g.items.length ? g.items : [{ formula:'—', qty:0, price:0 }];
       items.forEach((it, ii)=>{
-        const amount = it.qty * it.price;
+        const amount = it.price >= 1000 ? it.qty * it.price : 0;
         total += amount;
         rows.push(`<tr>
           ${gi === 0 && ii === 0 ? `<td class="c nw" rowspan="${dayCount}">${escapeHtml(thShortDate(day.date))}</td>` : ''}
           ${ii === 0 ? `<td class="c nw" rowspan="${items.length}">${escapeHtml(g.plate)}</td>` : ''}
           <td class="c nw">${escapeHtml(it.formula)}</td>
           <td class="c">${qtyText(it.qty)}</td>
-          <td class="money"><div class="m"><span>฿</span><span>${money2(it.price)}</span></div></td>
-          <td class="money"><div class="m"><span>฿</span><span>${money2(amount)}</span></div></td>
+          ${it.price >= 1000
+            ? `<td class="money"><div class="m"><span>฿</span><span>${money2(it.price)}</span></div></td>
+               <td class="money"><div class="m"><span>฿</span><span>${money2(amount)}</span></div></td>`
+            : `<td class="c">รอใส่ราคา</td><td class="c">—</td>`}
         </tr>`);
       });
     });
