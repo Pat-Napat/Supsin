@@ -66,23 +66,67 @@
   .merge-due-hint{font-size:13px; color:#5B6CC4; margin-top:6px;}
   .merge-note{margin-top:10px; font-size:14px; color:#5B6CC4; text-align:center;}
 
-  /* ===== เวอร์ชันคอมพิวเตอร์ (จอกว้าง) ===== */
-  @media screen and (min-width: 900px){
-    #app{max-width:1280px; box-shadow:0 0 40px rgba(0,0,0,.25);}
-    .content{padding:28px 48px; padding-bottom:140px;}
-    .topbar{padding:20px 48px 24px;}
-    #listWrap{display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:16px; align-items:start;}
-    #listWrap .card{margin-bottom:0;}
-    #listWrap .empty{grid-column:1 / -1;}
-    .card:hover{filter:brightness(.98); box-shadow:0 4px 14px rgba(0,0,0,.08);}
-    .card.pinned:hover{box-shadow:0 0 0 2px #F5A400 inset, 0 4px 14px rgba(0,0,0,.08);}
-    #screen-form .content > *, #screen-stock-form .content > *{max-width:820px; margin-left:auto; margin-right:auto;}
-    .summary-card{max-width:900px; margin:24px auto !important;}
-    .menu-grid{max-width:900px; margin:0 auto;}
-    .bottom-nav{justify-content:center; gap:40px;}
-    .bottom-nav .nav-item{flex:0 1 220px;}
-    .search-box{max-width:640px;}
+  /* =====================================================================
+     เวอร์ชันคอมพิวเตอร์ (จอกว้างตั้งแต่ 1024px) — แบบ 1: แถบเมนูซ้าย + ตาราง
+     มือถือ / จอแคบ ไม่ได้รับผลจากส่วนนี้เลย
+     ===================================================================== */
+  #deskSide, #deskHome{display:none;}
+  @media screen and (min-width: 1024px){
+    body.desk-in{justify-content:flex-start; background:#FBF6EF;}
+    body.desk-in #deskSide{display:flex;}
+    body.desk-in #app{max-width:none; margin-left:240px; width:calc(100% - 240px); background:#FBF6EF;}
+    body.desk-in .bottom-nav{display:none !important;}
+    body.desk-in .content{padding:30px 40px 40px;}
+    body.desk-in .topbar{padding:22px 40px;}
+    body.desk-in #screen-home > .topbar, body.desk-in #screen-home > .content{display:none;}
+    body.desk-in #deskHome{display:block; flex:1; overflow-y:auto; padding:30px 40px 40px;}
+    body.desk-in #screen-form .content > *, body.desk-in #screen-stock-form .content > *, body.desk-in #screen-settings .content > *{max-width:820px; margin-left:auto; margin-right:auto;}
+    body.desk-in .summary-card{max-width:960px; margin:24px auto !important;}
+    body.desk-in #screen-menu .content > *, body.desk-in #screen-stock .content > *{max-width:1100px; margin-left:auto; margin-right:auto;}
   }
+  #deskSide{position:fixed; left:0; top:0; bottom:0; width:240px; background:#3B2A1E; color:#F4E6D4; padding:26px 18px; flex-direction:column; gap:6px; z-index:20;}
+  .ds-logo{font-size:22px; font-weight:700; color:#fff; margin-bottom:24px; display:flex; gap:10px; align-items:center;}
+  .ds-logo span{background:#F28C28; border-radius:12px; width:40px; height:40px; display:grid; place-items:center; font-size:20px;}
+  .ds-nav{background:none; border:none; color:inherit; font-family:inherit; text-align:left; padding:12px 14px; border-radius:12px; font-size:16px; display:flex; gap:10px; align-items:center; justify-content:space-between; cursor:pointer; width:100%;}
+  .ds-nav:hover{background:#ffffff14;}
+  .ds-nav.on{background:#F28C28; color:#fff; font-weight:600;}
+  .ds-nav b{background:#ffffff22; border-radius:99px; padding:0 9px; font-size:13px; font-weight:600;}
+  .ds-nav b:empty{display:none;}
+  .ds-user{margin-top:auto; font-size:14px; border-top:1px solid #ffffff22; padding-top:14px; display:flex; flex-direction:column; gap:6px;}
+  .ds-user button{background:none; border:none; color:#F4E6D4; opacity:.75; font-family:inherit; font-size:14px; text-align:left; padding:0; cursor:pointer;}
+  .ds-user button:hover{opacity:1; text-decoration:underline;}
+  .dh-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; gap:16px;}
+  .dh-top h1{font-size:28px; margin:0; color:#2B1E14;}
+  .dh-sub{color:#8A7663; font-size:15px;}
+  .dh-actions{display:flex; gap:12px; align-items:center;}
+  .dh-search{background:#fff; border:1px solid #E8DCCD; border-radius:12px; padding:0 14px; width:320px; display:flex; align-items:center; gap:8px;}
+  .dh-search input{border:none; outline:none; background:none; font-family:inherit; font-size:15px; padding:11px 0; flex:1; color:#2B1E14;}
+  .dh-btn{background:#F28C28; color:#fff; border:none; border-radius:12px; padding:12px 20px; font-family:inherit; font-weight:600; font-size:16px; cursor:pointer;}
+  .dh-btn:hover{background:#E07A16;}
+  .dh-stats{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-bottom:22px;}
+  .dh-st{background:#fff; border-radius:16px; padding:18px 20px; border:1px solid #EEE3D6; cursor:pointer; text-align:left; font-family:inherit;}
+  .dh-st:hover{box-shadow:0 4px 14px rgba(0,0,0,.06);}
+  .dh-st.warn{border-left:6px solid #F2A33A;} .dh-st.bad{border-left:6px solid #D64545;} .dh-st.np{border-left:6px solid #E8590C;}
+  .dh-sl{color:#8A7663; font-size:14px;} .dh-sv{font-size:28px; font-weight:700; margin:4px 0; color:#2B1E14;} .dh-ss{font-size:13px; color:#A8968A;}
+  .dh-panel{background:#fff; border-radius:18px; border:1px solid #EEE3D6; overflow:hidden;}
+  .dh-tabs{display:flex; gap:6px; padding:14px 18px; border-bottom:1px solid #F0E6DA; align-items:center;}
+  .dh-tab{background:none; border:none; font-family:inherit; padding:8px 16px; border-radius:10px; font-size:15px; color:#8A7663; cursor:pointer;}
+  .dh-tab:hover{background:#FBF3EA;}
+  .dh-tab.on{background:#FDE3C8; color:#C2570C; font-weight:600;}
+  .dh-tab.sel-on{background:#3B2A1E; color:#fff;}
+  .dh-merge{background:#5B6CC4; color:#fff; border:none; border-radius:10px; padding:8px 16px; font-family:inherit; font-weight:600; cursor:pointer;}
+  .dh-merge:disabled{opacity:.45; cursor:default;}
+  .dh-tb{width:100%; border-collapse:collapse; font-size:15px;}
+  .dh-tb th{text-align:left; color:#A8968A; font-weight:500; font-size:13px; padding:12px 16px; background:#FCF8F3;}
+  .dh-tb td{padding:13px 16px; border-top:1px solid #F4ECE2; color:#2B1E14;}
+  .dh-tb tbody tr{cursor:pointer;} .dh-tb tbody tr:hover td{background:#FFF8F0;}
+  .dh-tb tr.picked td{background:#EEF1FC;}
+  .dh-tb .r{text-align:right;} .dh-tb .mu{color:#8A7663;}
+  .dh-tb .chk{width:44px;} .dh-tb .chk input{width:18px; height:18px; cursor:pointer;}
+  .dh-star{background:none; border:none; font-size:18px; cursor:pointer; color:#CCC; padding:0;} .dh-star.on{color:#F5A400;}
+  .dh-pill{display:inline-block; border-radius:999px; padding:3px 10px; font-size:13px; font-weight:600; white-space:nowrap;}
+  .dh-red{background:#FDE2E2; color:#D64545;} .dh-or{background:#FFE8D1; color:#C2570C;} .dh-gr{background:#DDF3E6; color:#2E8B57;} .dh-np{background:#E8590C; color:#fff;} .dh-bl{background:#E3E9FB; color:#4C6FD1;}
+  .dh-empty{padding:40px; text-align:center; color:#A8968A;}
 
   .np-btn{width:100%; margin:8px 0 4px; padding:10px 12px; border-radius:12px; border:2px dashed #E8590C; background:#fff; color:#E8590C; font-family:inherit; font-size:15px; font-weight:700; cursor:pointer;}
   .np-btn.on{background:#E8590C; color:#fff; border-style:solid;}
@@ -291,6 +335,17 @@
 </style>
 </head>
 <body>
+<!-- แถบเมนูซ้าย (เฉพาะคอมพิวเตอร์) -->
+<aside id="deskSide" aria-label="เมนู">
+  <div class="ds-logo"><span>🌱</span>ทรัพย์สิน</div>
+  <button class="ds-nav" data-dv="pending" onclick="deskNav('pending')">📋 บิลลูกค้า <b id="dsCntAll"></b></button>
+  <button class="ds-nav" data-dv="near" onclick="deskNav('near')">⏰ ใกล้ครบกำหนด <b id="dsCntNear"></b></button>
+  <button class="ds-nav" data-dv="noprice" onclick="deskNav('noprice')">⏳ รอใส่ราคา <b id="dsCntNp"></b></button>
+  <button class="ds-nav" data-ds="stock" onclick="openStock()">📦 สต็อกร้านเรา</button>
+  <button class="ds-nav" data-ds="menu" onclick="goTo('menu', true)">🔔 แจ้งเตือน / รายงาน</button>
+  <button class="ds-nav" data-ds="settings" onclick="openSettings()">⚙️ ตั้งค่า</button>
+  <div class="ds-user"><div id="dsUser">👤</div><button onclick="handleSignOut()">ออกจากระบบ</button></div>
+</aside>
 <div id="app">
 
   <!-- SIGN IN -->
@@ -347,6 +402,21 @@
         <button type="button" class="btn-primary batch-action-btn" onclick="showCombinedSummary()">รวมบิล</button>
       </div>
       <div id="listWrap"></div>
+    </div>
+    <!-- หน้าหลักเวอร์ชันคอมพิวเตอร์ -->
+    <div id="deskHome">
+      <div class="dh-top">
+        <div><h1 id="dhTitle">บิลลูกค้า</h1><div class="dh-sub" id="dhDate"></div></div>
+        <div class="dh-actions">
+          <label class="dh-search">🔍<input id="dhSearch" placeholder="ค้นหาร้าน / ทะเบียน" oninput="renderDesk()"></label>
+          <button class="dh-btn" onclick="startNewOrder()">＋ ลงทะเบียนบิล</button>
+        </div>
+      </div>
+      <div class="dh-stats" id="dhStats"></div>
+      <div class="dh-panel">
+        <div class="dh-tabs" id="dhTabs"></div>
+        <table class="dh-tb"><thead id="dhHead"></thead><tbody id="dhBody"></tbody></table>
+      </div>
     </div>
     <div class="bottom-nav">
       <button class="nav-item" onclick="goTo('menu')"><span class="pill">🏠</span>หน้าหลัก</button>
@@ -660,9 +730,14 @@ function compareOrderRecords(a, b){
   return productCodes(a).localeCompare(productCodes(b), 'th', {numeric:true, sensitivity:'base'});
 }
 
-function goTo(name){
+function goTo(name, force){
+  // คอมพิวเตอร์: หน้า "หน้าหลัก" ของมือถือ = ตารางบิล (ยกเว้นกดเมนูแจ้งเตือนเอง)
+  if(name === 'menu' && !force && isDesk()) name = 'home';
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('screen-'+name).classList.add('active');
+  document.body.classList.toggle('desk-in', !['signin', 'signup'].includes(name));
+  syncDeskSide(name);
+  if(name === 'home') renderDesk();
 }
 
 function showMsg(id, text, type){
@@ -944,6 +1019,7 @@ async function handleSaveProfile(){
 }
 
 async function enterApp(){
+  getCurrentUserDisplayName().then(n => { deskUserName = n && n !== 'user' ? n : ''; renderDesk(); }).catch(()=>{});
   goTo('menu');
   await loadRecords();
 }
@@ -1181,6 +1257,7 @@ async function saveMergedOrder(){
   }
   btn.disabled = false; btn.textContent = '💾 บันทึกเป็นบิลรวม';
   selectedOrderIds.clear();
+  deskSelectMode = false;
   await loadRecords();
   const idx = records.findIndex(r => String(r.id) === String(inserted[0].id));
   if(idx >= 0) showOrderDetail(idx); else goTo('home');
@@ -1221,6 +1298,124 @@ async function splitCurrentOrder(){
   alert(`✅ แยกคืนเป็น ${rows.length} บิลเดิมแล้ว`);
 }
 
+// =====================================================================
+//  เวอร์ชันคอมพิวเตอร์: แถบเมนูซ้าย + กล่องสรุป + ตาราง
+// =====================================================================
+const isDesk = () => window.matchMedia('(min-width: 1024px)').matches;
+let deskView = 'pending';      // pending | near | overdue | noprice | paid | star
+let deskSelectMode = false;
+let deskUserName = '';
+const DESK_TITLES = { pending:'บิลลูกค้า', near:'ใกล้ครบกำหนด (ภายใน 3 วัน)', overdue:'เลยกำหนดชำระ', noprice:'รอใส่ราคา', paid:'ชำระแล้ว', star:'ติดดาว' };
+const TH_MONTH_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const TH_DAY = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const TH_MONTH_FULL = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+function shortThDate(v){
+  const d = new Date(`${String(v || '').slice(0, 10)}T00:00:00`);
+  if(!v || Number.isNaN(d.getTime())) return '—';
+  return `${d.getDate()} ${TH_MONTH_SHORT[d.getMonth()]} ${String(d.getFullYear() + 543).slice(-2)}`;
+}
+function daysToDue(r){
+  if(!r.due_date) return null;
+  const t = new Date(); t.setHours(0,0,0,0);
+  const d = new Date(`${String(r.due_date).slice(0, 10)}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? null : Math.round((d - t) / 86400000);
+}
+const recTons = r => (Array.isArray(r.products) ? r.products : []).reduce((s, p) => s + (Number(p.qty) || 0), 0);
+const fmtInt = n => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+function deskStatus(r){
+  if(normalizePaymentStatus(r) === 'paid') return ['dh-gr', 'ชำระแล้ว'];
+  if(orderHasNoPrice(r)) return ['dh-np', '⏳ รอใส่ราคา'];
+  const d = daysToDue(r);
+  if(d == null) return ['dh-bl', 'รอชำระ'];
+  if(d < 0) return ['dh-red', `เลย ${-d} วัน`];
+  if(d === 0) return ['dh-red', 'ครบวันนี้'];
+  if(d <= 3) return ['dh-or', `อีก ${d} วัน`];
+  return ['dh-bl', 'รอชำระ'];
+}
+function deskGroups(){
+  const pending = records.filter(r => normalizePaymentStatus(r) !== 'paid');
+  const near = pending.filter(r => { const d = daysToDue(r); return d != null && d >= 0 && d <= 3; });
+  const overdue = pending.filter(r => { const d = daysToDue(r); return d != null && d < 0; });
+  return { pending, near, overdue, noprice: pending.filter(orderHasNoPrice),
+           paid: records.filter(r => normalizePaymentStatus(r) === 'paid'), star: records.filter(r => r.pinned) };
+}
+function deskNav(view){
+  deskView = view;
+  if(!document.getElementById('screen-home').classList.contains('active')) goTo('home');
+  else { syncDeskSide('home'); renderDesk(); }
+}
+function syncDeskSide(screen){
+  document.querySelectorAll('#deskSide .ds-nav').forEach(b => {
+    const on = screen === 'home' ? (b.dataset.dv === deskView || (b.dataset.dv === 'pending' && ['paid','star','overdue'].includes(deskView)))
+      : b.dataset.ds === screen || (b.dataset.ds === 'stock' && screen === 'stock-form') || (b.dataset.dv === 'pending' && ['form','summary'].includes(screen));
+    b.classList.toggle('on', !!on);
+  });
+}
+function deskToggleSelect(){
+  deskSelectMode = !deskSelectMode;
+  if(!deskSelectMode) selectedOrderIds.clear();
+  renderDesk();
+}
+function deskPick(id, ev){
+  ev?.stopPropagation();
+  const k = String(id);
+  if(selectedOrderIds.has(k)) selectedOrderIds.delete(k); else selectedOrderIds.add(k);
+  renderDesk();
+}
+function renderDesk(){
+  const body = document.getElementById('dhBody');
+  if(!body) return;
+  const g = deskGroups();
+  const sum = list => list.reduce((s, r) => s + Number(r.total || 0), 0);
+  const shops = new Set(g.pending.map(r => r.shop_name)).size;
+  const now = new Date();
+  document.getElementById('dhDate').textContent = `${TH_DAY[now.getDay()]} ${now.getDate()} ${TH_MONTH_FULL[now.getMonth()]} ${now.getFullYear() + 543}`;
+  document.getElementById('dhTitle').textContent = DESK_TITLES[deskView] || 'บิลลูกค้า';
+  document.getElementById('dsCntAll').textContent = g.pending.length || '';
+  document.getElementById('dsCntNear').textContent = g.near.length || '';
+  document.getElementById('dsCntNp').textContent = g.noprice.length || '';
+  document.getElementById('dsUser').textContent = '👤 ' + (deskUserName || document.getElementById('profileName')?.value || '');
+  document.getElementById('dhStats').innerHTML = `
+    <button class="dh-st" onclick="deskNav('pending')"><div class="dh-sl">ค้างชำระทั้งหมด</div><div class="dh-sv">${fmtInt(sum(g.pending))} ฿</div><div class="dh-ss">${g.pending.length} บิล · ${shops} ร้าน</div></button>
+    <button class="dh-st warn" onclick="deskNav('near')"><div class="dh-sl">ครบใน 3 วัน</div><div class="dh-sv">${g.near.length} บิล</div><div class="dh-ss">${fmtInt(sum(g.near))} ฿</div></button>
+    <button class="dh-st bad" onclick="deskNav('overdue')"><div class="dh-sl">เลยกำหนด</div><div class="dh-sv">${g.overdue.length} บิล</div><div class="dh-ss">${fmtInt(sum(g.overdue))} ฿</div></button>
+    <button class="dh-st np" onclick="deskNav('noprice')"><div class="dh-sl">⏳ รอใส่ราคา</div><div class="dh-sv">${g.noprice.length} บิล</div><div class="dh-ss">${g.noprice.length ? 'กดเพื่อดู แล้วกดบิลเพื่อใส่ราคา' : 'ครบทุกบิลแล้ว'}</div></button>`;
+  const tab = (v, label) => `<button class="dh-tab${deskView === v ? ' on' : ''}" onclick="deskNav('${v}')">${label}</button>`;
+  const nSel = selectedOrderIds.size;
+  document.getElementById('dhTabs').innerHTML = tab('pending', `รอชำระ (${g.pending.length})`) + tab('paid', 'ชำระแล้ว') + tab('star', `⭐ ติดดาว${g.star.length ? ` (${g.star.length})` : ''}`)
+    + (['near','overdue','noprice'].includes(deskView) ? tab(deskView, DESK_TITLES[deskView]) : '')
+    + `<span style="margin-left:auto; display:flex; gap:8px; align-items:center;">`
+    + (deskSelectMode ? `<span class="dh-sub">เลือก ${nSel} บิล</span><button class="dh-merge" ${nSel < 2 ? 'disabled' : ''} onclick="showCombinedSummary()">🔗 รวมบิล</button>` : '')
+    + `<button class="dh-tab${deskSelectMode ? ' sel-on' : ''}" onclick="deskToggleSelect()">${deskSelectMode ? '✕ ยกเลิกการเลือก' : '☑ เลือกเพื่อรวมบิล'}</button></span>`;
+  document.getElementById('dhHead').innerHTML = `<tr>${deskSelectMode ? '<th class="chk"></th>' : ''}<th style="width:40px"></th><th>ร้าน</th><th>ทะเบียน</th><th>วันที่บิล</th><th>ครบกำหนด</th><th class="r">ตัน</th><th class="r">ยอด (บาท)</th><th>สถานะ</th></tr>`;
+  const q = (document.getElementById('dhSearch')?.value || '').trim().toLowerCase();
+  const list = (g[deskView] || g.pending)
+    .filter(r => !q || `${r.shop_name ?? ''} ${r.plate ?? ''}`.toLowerCase().includes(q))
+    .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+  const cols = deskSelectMode ? 9 : 8;
+  body.innerHTML = list.length ? list.map(r => {
+    const id = escapeHtml(String(r.id ?? ''));
+    const [pc, pl] = deskStatus(r);
+    const picked = selectedOrderIds.has(String(r.id));
+    const merged = mergedSources(r).length;
+    const noPrice = orderHasNoPrice(r);
+    return `<tr class="${picked ? 'picked' : ''}" onclick="${deskSelectMode ? `deskPick('${id}', event)` : `showOrderDetail(${records.indexOf(r)})`}">
+      ${deskSelectMode ? `<td class="chk"><input type="checkbox" ${picked ? 'checked' : ''} onclick="deskPick('${id}', event)"></td>` : ''}
+      <td><button class="dh-star${r.pinned ? ' on' : ''}" title="${r.pinned ? 'เอาดาวออก' : 'กดดาว ให้อยู่บนสุด'}" onclick="togglePin('${id}', event)">${r.pinned ? '★' : '☆'}</button></td>
+      <td><b>${escapeHtml(r.shop_name ?? 'ไม่ระบุชื่อร้าน')}</b>${merged ? ` <span class="dh-pill dh-bl" style="font-size:11px">🔗 รวม ${merged}</span>` : ''}</td>
+      <td class="mu">${escapeHtml(r.plate || '—')}</td>
+      <td class="mu">${shortThDate(r.bill_date)}</td>
+      <td>${shortThDate(r.due_date)}</td>
+      <td class="r">${fmtInt(recTons(r))}</td>
+      <td class="r"><b>${noPrice && !Number(r.total) ? '—' : fmtInt(r.total)}</b></td>
+      <td><span class="dh-pill ${pc}">${pl}</span></td></tr>`;
+  }).join('') : `<tr><td colspan="${cols}" class="dh-empty">${q ? 'ไม่พบร้านหรือทะเบียนที่ค้นหา' : 'ไม่มีรายการ'}</td></tr>`;
+}
+window.matchMedia('(min-width: 1024px)').addEventListener?.('change', () => {
+  const active = document.querySelector('.screen.active')?.id?.replace('screen-', '');
+  if(active === 'menu' && isDesk()) goTo('home'); else renderDesk();
+});
+
 // ⭐ ปักหมุด: รายการที่กดดาวจะอยู่บนสุดของประวัติ
 async function togglePin(id, ev){
   ev?.stopPropagation();
@@ -1245,6 +1440,7 @@ function orderHasNoPrice(r){
 }
 
 function renderList(filter){
+  renderDesk();
   const wrap = document.getElementById('listWrap');
   const f = (filter||'').trim().toLowerCase();
   const shown = records.filter(r => {
