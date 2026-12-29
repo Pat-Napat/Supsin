@@ -54,6 +54,36 @@
   .card-status.is-paid{color:var(--fertilizer-button);}
   .card-plate{color:var(--muted); font-size:16px; margin-top:2px;}
   .card-amount{font-size:26px; font-weight:800; color:var(--gold); text-align:right; margin-top:10px;}
+  /* ===== ดาว (ปักหมุดไว้บนสุด) ===== */
+  .star-btn{background:none; border:none; font-size:24px; line-height:1; padding:2px 4px; cursor:pointer; color:#C9B9A6;}
+  .star-btn.on{color:#F5A400;}
+  .card.pinned{box-shadow:0 0 0 2px #F5A400 inset;}
+  .merged-badge{display:inline-block; background:#5B6CC4; color:#fff; font-size:13px; font-weight:700; border-radius:8px; padding:2px 8px; margin-left:6px; vertical-align:middle;}
+  .btn-merge{width:100%; margin-top:12px; padding:14px; border:none; border-radius:14px; background:#5B6CC4; color:#fff; font-family:inherit; font-size:17px; font-weight:700; cursor:pointer;}
+  .btn-split{width:100%; margin-top:12px; padding:14px; border:2px solid #5B6CC4; border-radius:14px; background:#fff; color:#5B6CC4; font-family:inherit; font-size:17px; font-weight:700; cursor:pointer;}
+  .merge-due{margin-top:16px; padding:14px; border:2px dashed #5B6CC4; border-radius:14px; background:#F3F4FB;}
+  .merge-due label{display:block; font-weight:700; color:#3B4796; margin-bottom:8px;}
+  .merge-due-hint{font-size:13px; color:#5B6CC4; margin-top:6px;}
+  .merge-note{margin-top:10px; font-size:14px; color:#5B6CC4; text-align:center;}
+
+  /* ===== เวอร์ชันคอมพิวเตอร์ (จอกว้าง) ===== */
+  @media screen and (min-width: 900px){
+    #app{max-width:1280px; box-shadow:0 0 40px rgba(0,0,0,.25);}
+    .content{padding:28px 48px; padding-bottom:140px;}
+    .topbar{padding:20px 48px 24px;}
+    #listWrap{display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:16px; align-items:start;}
+    #listWrap .card{margin-bottom:0;}
+    #listWrap .empty{grid-column:1 / -1;}
+    .card:hover{filter:brightness(.98); box-shadow:0 4px 14px rgba(0,0,0,.08);}
+    .card.pinned:hover{box-shadow:0 0 0 2px #F5A400 inset, 0 4px 14px rgba(0,0,0,.08);}
+    #screen-form .content > *, #screen-stock-form .content > *{max-width:820px; margin-left:auto; margin-right:auto;}
+    .summary-card{max-width:900px; margin:24px auto !important;}
+    .menu-grid{max-width:900px; margin:0 auto;}
+    .bottom-nav{justify-content:center; gap:40px;}
+    .bottom-nav .nav-item{flex:0 1 220px;}
+    .search-box{max-width:640px;}
+  }
+
   .np-btn{width:100%; margin:8px 0 4px; padding:10px 12px; border-radius:12px; border:2px dashed #E8590C; background:#fff; color:#E8590C; font-family:inherit; font-size:15px; font-weight:700; cursor:pointer;}
   .np-btn.on{background:#E8590C; color:#fff; border-style:solid;}
   .p-price:disabled{background:#FDE7D9; color:#E8590C;}
@@ -461,7 +491,7 @@
     <div class="content" style="padding-bottom:24px;">
       <div class="form-msg" id="stockFormMsg" style="margin-top:16px;"></div>
       <div class="form-card" style="margin-top:16px;">
-        <label>วันที่สินค้าเข้า / วันที่บิล</label>
+        <label>วันที่สั่ง (ไม่ต้องมีวันกำหนดจ่าย)</label>
         <input type="date" class="field" id="stockDate">
         <label>บริษัท/ผู้ขาย (ไม่บังคับ)</label>
         <input class="field" id="stockSupplier" list="stockSupplierOptions" placeholder="เช่น เจียไต๋, ศักดิ์สยาม">
@@ -532,12 +562,20 @@
           </div>
         </div>
         
-        <button class="btn-edit" onclick="editCurrentOrder()">✎ แก้ไข</button>
+        <div class="merge-due" id="mergeDueBox" hidden>
+          <label for="mergeDue">📆 วันกำหนดชำระของบิลรวม (เลือกเองได้)</label>
+          <input type="date" class="field" id="mergeDue">
+          <div class="merge-due-hint" id="mergeDueHint"></div>
+        </div>
+        <button type="button" class="btn-merge" id="saveMergeBtn" onclick="saveMergedOrder()" hidden>💾 บันทึกเป็นบิลรวม</button>
+        <div class="merge-note" id="mergeNote" hidden></div>
+        <button class="btn-edit" id="editOrderBtn" onclick="editCurrentOrder()">✎ แก้ไข</button>
         <div class="summary-action-divider" aria-hidden="true"></div>
         <button type="button" class="btn-print" onclick="printSummary()">🖨 พิมพ์</button>
         <div class="summary-action-divider" aria-hidden="true"></div>
         <button type="button" class="btn-primary" id="confirmPaymentBtn" onclick="confirmPayment()" style="margin-top:12px;">ยืนยันการชำระเงิน</button>
         <div class="summary-action-divider" aria-hidden="true"></div>
+        <button type="button" class="btn-split" id="splitOrderBtn" onclick="splitCurrentOrder()" hidden>✂️ แยกบิล (คืนเป็นบิลเดิม)</button>
         <button type="button" class="btn-delete" id="deleteOrderBtn" onclick="deleteCurrentOrder()">🗑️ ลบรายการ</button>
       </div>
     </div>
@@ -1063,9 +1101,140 @@ async function showCombinedSummary(){
   }
 
   const combinedOrder = buildCombinedOrder(chosen, await getCurrentUserDisplayName());
+  combinedOrder._chosen = chosen;      // ใช้ตอนกด "บันทึกเป็นบิลรวม"
   lastOrder = combinedOrder;
+  currentOrderId = null;
   renderSummary(combinedOrder);
   goTo('summary');
+}
+
+// =====================================================================
+//  บันทึกบิลรวม / แยกบิล / ดาว (ต้องรัน SQL เพิ่มคอลัมน์ merged_from, pinned ก่อน)
+// =====================================================================
+const NEED_SQL_MSG = 'ฐานข้อมูลยังไม่รองรับ กรุณารัน SQL "4-setup_merge_star.sql" ใน Supabase ก่อน';
+const isMissingColumn = msg => /merged_from|pinned|column|schema cache/i.test(String(msg || ''));
+
+function mergedSources(order){
+  return Array.isArray(order?.merged_from) ? order.merged_from : [];
+}
+
+// บิลรวมซ้อนบิลรวม -> แตกเป็นบิลเดิมทั้งหมด
+function flattenSources(orders){
+  return orders.flatMap(o => mergedSources(o).length ? mergedSources(o) : [o]);
+}
+
+async function saveMergedOrder(){
+  const preview = lastOrder;
+  const chosen = preview?._chosen;
+  if(!Array.isArray(chosen) || chosen.length < 2){ alert('กรุณาเลือกอย่างน้อย 2 รายการเพื่อรวมบิล'); return; }
+  const shops = [...new Set(chosen.map(o => String(o.shop_name || '').trim()))];
+  if(shops.length > 1){
+    alert(`รวมบิลได้เฉพาะร้านเดียวกัน\nที่เลือกมีหลายร้าน: ${shops.join(', ')}`);
+    return;
+  }
+  if(!confirm(`รวม ${chosen.length} บิลของ "${shops[0]}" เป็นบิลเดียว?\n\nบิลเดิมจะถูกเก็บไว้ในบิลรวม ถ้ามีปัญหากด "แยกบิล" คืนได้`)) return;
+
+  const dueChosen = document.getElementById('mergeDue').value;
+  if(!dueChosen){ alert('กรุณาเลือกวันกำหนดชำระของบิลรวม'); document.getElementById('mergeDue').focus(); return; }
+  const btn = document.getElementById('saveMergeBtn');
+  btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+  const sources = flattenSources(chosen);
+  // รายการสินค้า: เก็บวันที่/ทะเบียนของแต่ละบิลไว้ด้วย (ใบวางบิลจะแยกแถวตามวัน/ทะเบียน)
+  const products = sources.flatMap(o => (Array.isArray(o.products) ? o.products : []).map(p => ({
+    ...p, bill_date: String(o.bill_date || '').slice(0, 10), plate: String(o.plate || '').trim()
+  })));
+  const byDate = (k, dir) => sources.map(o => String(o[k] || '').slice(0, 10)).filter(Boolean).sort()[dir === 'first' ? 0 : sources.length - 1] || null;
+  const pendingDues = chosen.filter(o => normalizePaymentStatus(o) !== 'paid').map(o => String(o.due_date || '').slice(0, 10)).filter(Boolean).sort();
+  const allPaid = chosen.every(o => normalizePaymentStatus(o) === 'paid');
+  const base = { ...chosen[0] };
+  ['id', 'created_at', 'merged_from', 'pinned', 'paid_at', '_chosen'].forEach(k => delete base[k]);
+  const row = {
+    ...base,
+    shop_name: shops[0],
+    plate: [...new Set(sources.map(o => String(o.plate || '').trim()).filter(Boolean))].join(', '),
+    bill_date: byDate('bill_date', 'last'),
+    // วันกำหนดชำระ = วันที่เลือกในหน้าสรุป (ค่าเริ่มต้น = วันที่เร็วที่สุดของบิลที่ยังไม่จ่าย)
+    due_date: dueChosen,
+    products,
+    total: products.reduce((s, p) => s + Number(p.qty || 0) * Number(p.price || 0), 0),
+    note: `รวม ${sources.length} บิล`,
+    status: allPaid ? 'paid' : 'pending',
+    paid_at: allPaid ? new Date().toISOString() : null,
+    pinned: chosen.some(o => o.pinned),
+    merged_from: sources.map(o => { const c = { ...o }; delete c._chosen; return c; })
+  };
+  const { data: inserted, error } = await sb.from(TABLE_NAME).insert(row).select();
+  if(error || !inserted?.length){
+    btn.disabled = false; btn.textContent = '💾 บันทึกเป็นบิลรวม';
+    alert('บันทึกบิลรวมไม่สำเร็จ: ' + (isMissingColumn(error?.message) ? NEED_SQL_MSG : translateError(error?.message || 'ไม่มีสิทธิ์')));
+    console.error(error);
+    return;
+  }
+  const ids = chosen.map(o => o.id);
+  const { error: delErr } = await sb.from(TABLE_NAME).delete().in('id', ids);
+  if(delErr){
+    // ลบบิลเดิมไม่ได้ -> ยกเลิกบิลรวม กันข้อมูลซ้ำ
+    await sb.from(TABLE_NAME).delete().eq('id', inserted[0].id);
+    btn.disabled = false; btn.textContent = '💾 บันทึกเป็นบิลรวม';
+    alert('บันทึกบิลรวมไม่สำเร็จ (ลบบิลเดิมไม่ได้): ' + translateError(delErr.message));
+    return;
+  }
+  btn.disabled = false; btn.textContent = '💾 บันทึกเป็นบิลรวม';
+  selectedOrderIds.clear();
+  await loadRecords();
+  const idx = records.findIndex(r => String(r.id) === String(inserted[0].id));
+  if(idx >= 0) showOrderDetail(idx); else goTo('home');
+  alert(`✅ รวม ${sources.length} บิลเป็นบิลเดียวแล้ว`);
+}
+
+async function splitCurrentOrder(){
+  const order = lastOrder;
+  const sources = mergedSources(order);
+  if(!hasOrderId(currentOrderId) || !sources.length){ alert('บิลนี้ไม่ได้เป็นบิลรวม'); return; }
+  if(!confirm(`แยกบิลรวมนี้คืนเป็น ${sources.length} บิลเดิม?\n\nถ้าเคยแก้ไขบิลรวมหลังรวม การแก้ไขนั้นจะไม่ถูกนำไปด้วย`)) return;
+  const btn = document.getElementById('splitOrderBtn');
+  btn.disabled = true; btn.textContent = 'กำลังแยก...';
+  const paid = normalizePaymentStatus(order) === 'paid';
+  const rows = sources.map(o => {
+    const c = { ...o };
+    ['id', '_chosen', 'merged_from'].forEach(k => delete c[k]);
+    if(paid){ c.status = 'paid'; c.paid_at = order.paid_at || new Date().toISOString(); }
+    return c;
+  });
+  const { data: inserted, error } = await sb.from(TABLE_NAME).insert(rows).select('id');
+  if(error || (inserted?.length ?? 0) !== rows.length){
+    btn.disabled = false; btn.textContent = '✂️ แยกบิล (คืนเป็นบิลเดิม)';
+    alert('แยกบิลไม่สำเร็จ: ' + translateError(error?.message || 'ไม่มีสิทธิ์'));
+    if(inserted?.length) await sb.from(TABLE_NAME).delete().in('id', inserted.map(r => r.id));
+    return;
+  }
+  const { error: delErr } = await sb.from(TABLE_NAME).delete().eq('id', currentOrderId);
+  btn.disabled = false; btn.textContent = '✂️ แยกบิล (คืนเป็นบิลเดิม)';
+  if(delErr){
+    await sb.from(TABLE_NAME).delete().in('id', inserted.map(r => r.id));
+    alert('แยกบิลไม่สำเร็จ (ลบบิลรวมไม่ได้): ' + translateError(delErr.message));
+    return;
+  }
+  lastOrder = null; currentOrderId = null;
+  await loadRecords();
+  goTo('home');
+  alert(`✅ แยกคืนเป็น ${rows.length} บิลเดิมแล้ว`);
+}
+
+// ⭐ ปักหมุด: รายการที่กดดาวจะอยู่บนสุดของประวัติ
+async function togglePin(id, ev){
+  ev?.stopPropagation();
+  const r = records.find(x => String(x.id) === String(id));
+  if(!r) return;
+  const next = !r.pinned;
+  r.pinned = next;
+  renderList(document.getElementById('searchInput').value);
+  const { error } = await sb.from(TABLE_NAME).update({ pinned: next }).eq('id', id);
+  if(error){
+    r.pinned = !next;
+    renderList(document.getElementById('searchInput').value);
+    alert('กดดาวไม่สำเร็จ: ' + (isMissingColumn(error.message) ? NEED_SQL_MSG : translateError(error.message)));
+  }
 }
 
 // บิลที่ยังไม่ใส่ราคา (ลงจาก LINE แบบกด "ข้าม"): ยอด 0 หรือมีสินค้าราคา 0
@@ -1082,7 +1251,7 @@ function renderList(filter){
     const matchesTab = normalizePaymentStatus(r) === currentHistoryTab;
     const matchesText = String(r.shop_name ?? '').toLowerCase().includes(f);
     return matchesTab && matchesText;
-  });
+  }).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));   // ⭐ อยู่บนสุด
   wrap.innerHTML = shown.length ? shown.map(r=>{
     const addedBy = creatorNameFor(r);
     const isPaid = normalizePaymentStatus(r) === 'paid';
@@ -1092,11 +1261,12 @@ function renderList(filter){
       ? `ชำระเงินแล้ว${r.paid_at ? `เมื่อวันที่ ${paidDateText(r.paid_at)}` : ''}`
       : statusFor(r.due_date).label;
     return `
-    <div class="card${isSelected ? ' selected' : ''}" onclick="showOrderDetail(${records.indexOf(r)})" data-order-id="${escapeHtml(String(r.id ?? ''))}">
+    <div class="card${isSelected ? ' selected' : ''}${r.pinned ? ' pinned' : ''}" onclick="showOrderDetail(${records.indexOf(r)})" data-order-id="${escapeHtml(String(r.id ?? ''))}">
       <div class="card-top">
         <div style="display:flex; align-items:center; gap:10px;">
           <input type="checkbox" class="card-select" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation(); toggleOrderSelection('${escapeHtml(String(r.id ?? ''))}', event);" aria-label="เลือกรายการ ${escapeHtml(r.shop_name ?? 'ร้านค้า')}">
-          <div><div class="name">${escapeHtml(r.shop_name ?? 'ไม่ระบุชื่อร้าน')}</div><div class="card-plate">${escapeHtml(r.plate ?? '—')}</div></div>
+          <button type="button" class="star-btn${r.pinned ? ' on' : ''}" onclick="togglePin('${escapeHtml(String(r.id ?? ''))}', event)" aria-label="${r.pinned ? 'เอาดาวออก' : 'กดดาว ให้อยู่บนสุด'}" title="${r.pinned ? 'เอาดาวออก' : 'กดดาว ให้อยู่บนสุด'}">${r.pinned ? '★' : '☆'}</button>
+          <div><div class="name">${escapeHtml(r.shop_name ?? 'ไม่ระบุชื่อร้าน')}${mergedSources(r).length ? `<span class="merged-badge">🔗 รวม ${mergedSources(r).length} บิล</span>` : ''}</div><div class="card-plate">${escapeHtml(r.plate ?? '—')}</div></div>
         </div>
         <div class="card-status${isPaid ? ' is-paid' : ''}">${escapeHtml(statusLabel)}</div>
       </div>
@@ -1302,7 +1472,37 @@ function validateOrder(){
   return true;
 }
 
+// ปุ่มในหน้าสรุป: บิลรวมที่ยังไม่บันทึก / บิลรวมที่บันทึกแล้ว / บิลปกติ
+function syncSummaryActions(order){
+  const isPreview = String(order?.id ?? '').startsWith('combined-');
+  const merged = mergedSources(order);
+  const show = (id, on)=>{ const el = document.getElementById(id); if(el) el.hidden = !on; };
+  show('saveMergeBtn', isPreview);
+  show('mergeDueBox', isPreview);
+  if(isPreview){
+    // ตั้งค่าเริ่มต้น = วันกำหนดชำระที่เร็วที่สุดของบิลที่ยังไม่จ่าย (แก้ได้)
+    const chosen = order._chosen || [];
+    const dues = chosen.filter(o => normalizePaymentStatus(o) !== 'paid').map(o => String(o.due_date || '').slice(0, 10)).filter(Boolean).sort();
+    const all = chosen.map(o => String(o.due_date || '').slice(0, 10)).filter(Boolean).sort();
+    document.getElementById('mergeDue').value = dues[0] || all[0] || '';
+    document.getElementById('mergeDueHint').textContent = all.length
+      ? `วันกำหนดชำระของบิลเดิม: ${[...new Set(all)].map(d => fmtDate(d)).join(', ')}` : '';
+  }
+  show('editOrderBtn', !isPreview);
+  show('deleteOrderBtn', !isPreview);
+  show('splitOrderBtn', !isPreview && merged.length > 0);
+  if(isPreview) show('confirmPaymentBtn', false);
+  const note = document.getElementById('mergeNote');
+  if(note){
+    note.hidden = !(isPreview || merged.length);
+    note.textContent = isPreview
+      ? `ยังไม่ได้บันทึก · กด "บันทึกเป็นบิลรวม" เพื่อรวม ${order._chosen?.length || 0} บิลเป็นใบเดียว (แยกคืนได้ภายหลัง)`
+      : merged.length ? `🔗 บิลนี้รวมมาจาก ${merged.length} บิล · มีปัญหากด "แยกบิล" เพื่อคืนเป็นบิลเดิม` : '';
+  }
+}
+
 function renderSummary(order){
+  syncSummaryActions(order);
   const bill = fmtDate(order.bill_date);
   const due = fmtDate(order.due_date);
   const shop = order.shop_name || '—';
@@ -2148,7 +2348,11 @@ function qtyText(n){ return Number(n || 0).toLocaleString('en-US', {maximumFract
 
 function billRowsFor(order){
   // บิลรวม: ใช้รายการเดิมของแต่ละบิล (มีวันที่/ทะเบียนของตัวเอง)
-  const sources = Array.isArray(order.source_orders) && order.source_orders.length ? order.source_orders : [order];
+  // บิลรวมที่บันทึกแล้ว: สินค้าแต่ละรายการมีวันที่/ทะเบียนของบิลเดิม
+  const perProduct = (Array.isArray(order.products) ? order.products : []).some(p => p?.bill_date);
+  const sources = Array.isArray(order.source_orders) && order.source_orders.length ? order.source_orders
+    : perProduct ? order.products.map(p => ({ bill_date: p.bill_date || order.bill_date, plate: p.plate || order.plate, products: [p] }))
+    : [order];
   const groups = new Map();         // date -> plate -> items
   sources.forEach(o=>{
     const date = String(o.bill_date || '').slice(0, 10);
